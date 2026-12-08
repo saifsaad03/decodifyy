@@ -73,6 +73,17 @@ export class PreloadScene extends Phaser.Scene {
     registerAnimations(this, PLAYER_SPEC);
     this.scene.start(SCENES.STORY, {
       storyId: 'opening',
+      playlist: [
+        'after-1-1',
+        'after-1-2',
+        'after-1-3',
+        'after-1-4',
+        'after-1-5',
+        'after-1-6',
+        'after-1-7',
+        'after-1-8',
+        'after-1-9',
+      ],
       nextScene: SCENES.TITLE,
     });
   }
