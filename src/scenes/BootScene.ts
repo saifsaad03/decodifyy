@@ -71,7 +71,10 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
-    this.scene.start(SCENES.TITLE);
+    this.scene.start(SCENES.STORY, {
+      storyId: 'opening',
+      nextScene: SCENES.TITLE,
+    });
   }
 }
 
@@ -207,15 +210,7 @@ export class TitleScene extends Phaser.Scene {
     const target = unlocked[unlocked.length - 1] ?? levels[0];
     if (target) {
       gameState.startRun(target.id);
-      if (target.id === '1-1') {
-        this.scene.start(SCENES.STORY, {
-          storyId: 'opening',
-          nextScene: SCENES.GAME,
-          nextLevelId: '1-1',
-        });
-      } else {
-        this.scene.start(SCENES.GAME, { levelId: target.id });
-      }
+      this.scene.start(SCENES.GAME, { levelId: target.id });
     } else {
       this.scene.start(SCENES.LEVEL_SELECT);
     }
