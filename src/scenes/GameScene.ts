@@ -57,6 +57,7 @@ export class GameScene extends Phaser.Scene {
   private finished = false;
   private dying = false;
   private inSkyBonus = false;
+  private lookAheadX = 48;
   private tuning?: TuningPanel;
   private env?: EnvironmentSystem;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -169,6 +170,12 @@ export class GameScene extends Phaser.Scene {
     this.player.update(time, delta);
     this.carryRiders();
 
+    if (!this.inSkyBonus) {
+      const targetOffsetX = this.player.direction * 46;
+      this.lookAheadX = Phaser.Math.Linear(this.lookAheadX, targetOffsetX, 0.06);
+      this.cameras.main.setFollowOffset(-this.lookAheadX, 12);
+    }
+
     if (!this.inSkyBonus && this.player.y > this.level.heightPx + 120) {
       this.killPlayer();
     }
@@ -178,9 +185,14 @@ export class GameScene extends Phaser.Scene {
 
   private setupCamera(): void {
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT));
-    cam.startFollow(this.player, true, 0.14, 0.14);
-    cam.setDeadzone(150, 90);
+    const zoom = 1.65;
+    cam.setZoom(zoom);
+    cam.setRoundPixels(true);
+    cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, Math.ceil(GAME.HEIGHT / zoom)));
+    cam.startFollow(this.player, true, 0.12, 0.1);
+    cam.setDeadzone(64, 52);
+    this.lookAheadX = 46;
+    cam.setFollowOffset(-this.lookAheadX, 12);
     cam.fadeIn(220, 0, 0, 0);
   }
 
@@ -325,6 +337,8 @@ export class GameScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     const skyY = -340;
+    cam.setZoom(1.25);
+    cam.setFollowOffset(0, 0);
     cam.setBounds(0, -560, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT) + 560);
 
     // Sky backdrop + clouds
@@ -393,7 +407,8 @@ export class GameScene extends Phaser.Scene {
               bonusCoins.forEach((c) => {
                 if (c.active) c.destroy();
               });
-              cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT));
+              cam.setZoom(1.65);
+              cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, Math.ceil(GAME.HEIGHT / 1.65)));
               player.setPosition(returnX, returnY - 16);
               player.body.setAllowGravity(true);
               player.body.setVelocity(0, 0);
