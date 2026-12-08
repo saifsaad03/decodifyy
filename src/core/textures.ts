@@ -617,9 +617,15 @@ function drawCheckpoint(ctx: Ctx): void {
 
 function drawSnakeHole(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 16);
-  ctx.fillStyle = '#090c18';
+  // Metallic outer rim
+  ctx.fillStyle = '#1e293b';
   ctx.beginPath();
-  ctx.ellipse(16, 10, 14, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(16, 10, 15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Dark glowing pit
+  ctx.fillStyle = '#050712';
+  ctx.beginPath();
+  ctx.ellipse(16, 10, 12, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#ff3df0';
   ctx.lineWidth = 1.5;
