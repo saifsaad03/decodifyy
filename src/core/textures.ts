@@ -46,6 +46,11 @@ export const TEX = {
   shield: 'shield',
   boostPad: 'boost-pad',
   disco: 'disco',
+  storyMale: 'story-male',
+  storyFemale: 'story-female',
+  storyHorse: 'story-horse',
+  storyBoat: 'story-boat',
+  storyGuard: 'story-guard',
 } as const;
 
 /** The hero sheet is 16 frames of 32×32, laid out left to right. */
@@ -338,12 +343,14 @@ function drawWalker(ctx: Ctx): void {
 
 function drawHero(ctx: Ctx): void {
   const ink = '#0d1117';
-  const suit = '#3ef08b'; // bright neon cyber-lime hoodie!
-  const suitLight = '#8dffbe';
-  const visor = '#101524';
+  const beanie = '#a3e635'; // lime-green beanie
+  const hair = '#271c19';
+  const skin = '#f5cbb0';
+  const shirt = '#2563eb'; // blue oversized tee
+  const pants = '#1e293b'; // dark cargo pants
+  const stripe = '#f97316'; // orange stripe
   const neonCyan = '#3be8ff';
   const neonPink = '#ff3df0';
-  const shoe = '#ff3df0';
 
   const drawFrame = (index: number) => {
     const ox = index * HERO_FRAME_SIZE;
@@ -360,51 +367,46 @@ function drawHero(ctx: Ctx): void {
     const hurt = index === 7;
 
     if (isSlide) {
-      // Low horizontal cyber-slide: height ~13px at bottom (y=17..30)
       const spark = index === 12 ? 0 : 2;
-      // Neon speed trail
       ctx.fillStyle = 'rgba(59, 232, 255, 0.35)';
       ctx.fillRect(ox + 1, 22, 8, 4);
-      // Horizontal body
-      ctx.fillStyle = isRush ? '#ffd166' : suit;
-      rounded(ctx, ox + 5, 19, 19, 9, 4);
+      ctx.fillStyle = isRush ? '#ffe96b' : shirt;
+      rounded(ctx, ox + 5, 19, 18, 9, 4);
       ctx.fill();
-      // Visor head in front
-      ctx.fillStyle = visor;
-      rounded(ctx, ox + 17, 17, 11, 8, 3);
+      // Beanie + head forward
+      ctx.fillStyle = skin;
+      rounded(ctx, ox + 17, 17, 10, 8, 3);
       ctx.fill();
-      ctx.fillStyle = neonCyan;
-      circle(ctx, ox + 24, 21, 2.2);
+      ctx.fillStyle = beanie;
+      rounded(ctx, ox + 16, 15, 11, 5, 3);
       ctx.fill();
-      // Boots forward
-      ctx.fillStyle = shoe;
-      rounded(ctx, ox + 22, 26, 7, 4, 2);
+      // Sneakers forward
+      ctx.fillStyle = pants;
+      rounded(ctx, ox + 21, 26, 8, 4, 2);
       ctx.fill();
-      // Sparks behind
       ctx.fillStyle = neonPink;
       ctx.fillRect(ox + 2 + spark, 27, 4, 2);
-      ctx.fillRect(ox + 6 - spark, 25, 3, 2);
       ctx.restore();
       return;
     }
 
     if (isCrouch) {
-      // Squashed crouch idle (y=16..30)
-      ctx.fillStyle = shoe;
-      rounded(ctx, ox + 8, 26, 7, 4, 2);
+      ctx.fillStyle = pants;
+      rounded(ctx, ox + 7, 23, 18, 7, 3);
       ctx.fill();
-      rounded(ctx, ox + 17, 26, 7, 4, 2);
+      ctx.fillStyle = shirt;
+      rounded(ctx, ox + 7, 17, 18, 8, 4);
       ctx.fill();
-      ctx.fillStyle = suit;
-      rounded(ctx, ox + 7, 16, 18, 12, 5);
+      ctx.fillStyle = skin;
+      rounded(ctx, ox + 9, 10, 14, 10, 4);
       ctx.fill();
-      ctx.fillStyle = visor;
-      rounded(ctx, ox + 10, 18, 14, 7, 3);
+      ctx.fillStyle = beanie;
+      rounded(ctx, ox + 8, 8, 16, 6, 4);
       ctx.fill();
-      ctx.fillStyle = neonCyan;
-      circle(ctx, ox + 15, 21, 2.1);
+      ctx.fillStyle = ink;
+      circle(ctx, ox + 14, 15, 1.5);
       ctx.fill();
-      circle(ctx, ox + 21, 21, 1.5);
+      circle(ctx, ox + 20, 15, 1.5);
       ctx.fill();
       ctx.restore();
       return;
@@ -436,7 +438,6 @@ function drawHero(ctx: Ctx): void {
       offB = 4;
     }
 
-    // Double jump jet flame
     if (isDoubleJump) {
       ctx.fillStyle = neonPink;
       ctx.fillRect(ox + 12, 26, 8, 5);
@@ -444,78 +445,74 @@ function drawHero(ctx: Ctx): void {
       ctx.fillRect(ox + 14, 27, 4, 4);
     }
 
-    // Energy rush aura
     if (isRush) {
       ctx.fillStyle = 'rgba(255, 209, 102, 0.35)';
       circle(ctx, ox + 16, 17, 13);
       ctx.fill();
     }
 
-    // Boots
-    ctx.fillStyle = shoe;
-    rounded(ctx, ox + 16 + offA, footA, 6, 4, 2);
+    // Cargo pants + sneakers + orange stripe
+    ctx.fillStyle = pants;
+    rounded(ctx, ox + 16 + offA, footA - 3, 6, 7, 2);
     ctx.fill();
-    rounded(ctx, ox + 16 + offB, footB, 6, 4, 2);
+    rounded(ctx, ox + 16 + offB, footB - 3, 6, 7, 2);
+    ctx.fill();
+    ctx.fillStyle = stripe;
+    ctx.fillRect(ox + 17 + offA, footA - 2, 2, 4);
+    ctx.fillRect(ox + 17 + offB, footB - 2, 2, 4);
+
+    // Blue oversized graphic tee
+    ctx.fillStyle = isRush ? '#ff9f1c' : shirt;
+    rounded(ctx, ox + 8 + lean, 16 + bob, 16, 9, 4);
+    ctx.fill();
+    ctx.fillStyle = '#a3e635'; // green graphic splash
+    ctx.fillRect(ox + 11 + lean, 19 + bob, 8, 3);
+
+    // Long dark hair behind head
+    ctx.fillStyle = hair;
+    rounded(ctx, ox + 7 + lean, 7 + bob, 18, 12, 5);
     ctx.fill();
 
-    // Antenna
-    ctx.strokeStyle = neonCyan;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(ox + 14 + lean, 7 + bob);
-    ctx.lineTo(ox + 12, 2 + bob);
-    ctx.stroke();
-    circle(ctx, ox + 12, 2 + bob, 2);
-    ctx.fillStyle = isRush ? '#ffe96b' : neonPink;
+    // Face
+    ctx.fillStyle = skin;
+    rounded(ctx, ox + 10 + lean, 8 + bob, 13, 9, 4);
     ctx.fill();
 
-    // Oversized quirky head + compact torso
-    ctx.fillStyle = isRush ? '#ff9f1c' : suit;
-    rounded(ctx, ox + 7 + lean, 7 + bob, 18, 20, 7);
+    // Lime-green beanie
+    ctx.fillStyle = beanie;
+    rounded(ctx, ox + 8 + lean, 3 + bob, 16, 7, 4);
     ctx.fill();
-    ctx.fillStyle = isRush ? '#ffd166' : suitLight;
-    rounded(ctx, ox + 9 + lean, 8 + bob, 14, 8, 5);
-    ctx.fill();
+    ctx.fillStyle = '#65a30d';
+    ctx.fillRect(ox + 8 + lean, 7 + bob, 16, 2);
 
-    // Cyber scarf
-    ctx.fillStyle = neonPink;
-    rounded(ctx, ox + 7 + lean, 17 + bob, 17, 4, 2);
-    ctx.fill();
-    ctx.fillRect(ox + (isSprint || isRush ? 1 : 2), 18 + bob, isSprint || isRush ? 8 : 5, 3);
-
-    // Visor
-    ctx.fillStyle = visor;
-    rounded(ctx, ox + 10 + lean, 10 + bob, 15, 7, 3);
-    ctx.fill();
-
-    // Goofy asymmetrical cyber eyes
+    // Expressive eyes
     if (hurt || isDeath) {
       ctx.strokeStyle = neonPink;
       ctx.lineWidth = 1.5;
-      [14, 21].forEach((x) => {
+      [14, 20].forEach((x) => {
         ctx.beginPath();
-        ctx.moveTo(ox + x - 1.5, 11.5 + bob);
-        ctx.lineTo(ox + x + 1.5, 14.5 + bob);
-        ctx.moveTo(ox + x + 1.5, 11.5 + bob);
-        ctx.lineTo(ox + x - 1.5, 14.5 + bob);
+        ctx.moveTo(ox + x - 1.5, 10.5 + bob);
+        ctx.lineTo(ox + x + 1.5, 13.5 + bob);
+        ctx.moveTo(ox + x + 1.5, 10.5 + bob);
+        ctx.lineTo(ox + x - 1.5, 13.5 + bob);
         ctx.stroke();
       });
     } else {
-      ctx.fillStyle = isRush ? '#ffe96b' : neonCyan;
-      circle(ctx, ox + 14 + lean, 13.5 + bob, 2.5); // big left eye
+      ctx.fillStyle = ink;
+      circle(ctx, ox + 14 + lean, 12.5 + bob, 1.5);
       ctx.fill();
-      circle(ctx, ox + 21 + lean, 13.5 + bob, 1.7); // quirky smaller right eye
+      circle(ctx, ox + 20 + lean, 12.5 + bob, 1.5);
       ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      circle(ctx, ox + 14.5 + lean, 12.8 + bob, 0.8);
-      ctx.fill();
+      // Thick eyebrows
+      ctx.fillStyle = hair;
+      ctx.fillRect(ox + 12 + lean, 10 + bob, 4, 1.4);
+      ctx.fillRect(ox + 18 + lean, 10 + bob, 4, 1.4);
     }
 
-    // Outline
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1;
-    rounded(ctx, ox + 7 + lean, 7 + bob, 18, 20, 7);
-    ctx.stroke();
+    if (isSprint || isRush) {
+      ctx.fillStyle = neonCyan;
+      ctx.fillRect(ox + 2, 16 + bob, 6, 2);
+    }
 
     ctx.restore();
   };
@@ -983,6 +980,238 @@ function drawDisco(ctx: Ctx): void {
   ctx.fillRect(16, 12, 6, 4);
 }
 
+function drawStoryMale(ctx: Ctx): void {
+  // 48x64 detailed male protagonist (lime beanie, blue tee, baggy pants w/ orange stripe)
+  ctx.clearRect(0, 0, 48, 64);
+  // Long dark hair behind
+  ctx.fillStyle = '#1f1614';
+  rounded(ctx, 10, 14, 28, 20, 8);
+  ctx.fill();
+  // Head
+  ctx.fillStyle = '#f5cbb0';
+  rounded(ctx, 14, 12, 20, 18, 8);
+  ctx.fill();
+  // Ears
+  circle(ctx, 13, 21, 3);
+  ctx.fill();
+  circle(ctx, 35, 21, 3);
+  ctx.fill();
+  // Lime beanie
+  ctx.fillStyle = '#a3e635';
+  rounded(ctx, 12, 4, 24, 12, 6);
+  ctx.fill();
+  ctx.fillStyle = '#65a30d';
+  ctx.fillRect(12, 12, 24, 4);
+  // Expressive eyes + thick eyebrows
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, 20, 21, 3);
+  ctx.fill();
+  circle(ctx, 28, 21, 3);
+  ctx.fill();
+  ctx.fillStyle = '#1f1614';
+  circle(ctx, 20.5, 21, 1.6);
+  ctx.fill();
+  circle(ctx, 28.5, 21, 1.6);
+  ctx.fill();
+  ctx.fillRect(17, 16, 6, 2);
+  ctx.fillRect(25, 16, 6, 2);
+  // Blue oversized graphic tee
+  ctx.fillStyle = '#2563eb';
+  rounded(ctx, 11, 30, 26, 17, 5);
+  ctx.fill();
+  ctx.fillStyle = '#a3e635';
+  ctx.fillRect(15, 36, 18, 6);
+  // Arms
+  ctx.fillStyle = '#f5cbb0';
+  rounded(ctx, 8, 35, 4, 10, 2);
+  ctx.fill();
+  rounded(ctx, 36, 35, 4, 10, 2);
+  ctx.fill();
+  // Baggy dark pants + orange stripe
+  ctx.fillStyle = '#1e293b';
+  rounded(ctx, 12, 46, 10, 14, 3);
+  ctx.fill();
+  rounded(ctx, 26, 46, 10, 14, 3);
+  ctx.fill();
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(14, 48, 3, 10);
+  ctx.fillRect(28, 48, 3, 10);
+  // Sneakers
+  ctx.fillStyle = '#0f172a';
+  rounded(ctx, 11, 58, 11, 5, 2);
+  ctx.fill();
+  rounded(ctx, 26, 58, 11, 5, 2);
+  ctx.fill();
+}
+
+function drawStoryFemale(ctx: Ctx): void {
+  // 48x64 detailed female character (twin buns + colorful clips, white tee, black shorts, green-striped leg warmers)
+  ctx.clearRect(0, 0, 48, 64);
+  // Twin buns
+  ctx.fillStyle = '#1e1b2e';
+  circle(ctx, 9, 18, 6);
+  ctx.fill();
+  circle(ctx, 39, 18, 6);
+  ctx.fill();
+  // Hair base + bangs
+  rounded(ctx, 12, 8, 24, 18, 9);
+  ctx.fill();
+  // Face
+  ctx.fillStyle = '#f8d5bd';
+  rounded(ctx, 14, 13, 20, 16, 8);
+  ctx.fill();
+  // Colorful hair clips
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(15, 11, 4, 2);
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(21, 10, 4, 2);
+  ctx.fillStyle = '#ff3df0';
+  ctx.fillRect(28, 11, 4, 2);
+  // Eyes
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, 20, 21, 3);
+  ctx.fill();
+  circle(ctx, 28, 21, 3);
+  ctx.fill();
+  ctx.fillStyle = '#312e81';
+  circle(ctx, 20, 21, 1.7);
+  ctx.fill();
+  circle(ctx, 28, 21, 1.7);
+  ctx.fill();
+  // White graphic tee
+  ctx.fillStyle = '#f8fafc';
+  rounded(ctx, 14, 29, 20, 14, 4);
+  ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(18, 33, 12, 4);
+  // Black shorts
+  ctx.fillStyle = '#0f172a';
+  rounded(ctx, 15, 42, 18, 6, 2);
+  ctx.fill();
+  // Arms
+  ctx.fillStyle = '#f8d5bd';
+  rounded(ctx, 10, 32, 4, 10, 2);
+  ctx.fill();
+  rounded(ctx, 34, 32, 4, 10, 2);
+  ctx.fill();
+  // Green/white striped leg-warmers + white sneakers
+  ctx.fillStyle = '#e2e8f0';
+  rounded(ctx, 15, 48, 7, 13, 2);
+  ctx.fill();
+  rounded(ctx, 26, 48, 7, 13, 2);
+  ctx.fill();
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(15, 51, 7, 2);
+  ctx.fillRect(26, 51, 7, 2);
+  ctx.fillStyle = '#ffffff';
+  rounded(ctx, 14, 59, 9, 4, 2);
+  ctx.fill();
+  rounded(ctx, 25, 59, 9, 4, 2);
+  ctx.fill();
+}
+
+function drawStoryHorse(ctx: Ctx): void {
+  // 2 frames of 64x64 (128x64): chestnut horse galloping
+  ctx.clearRect(0, 0, 128, 64);
+  const frame = (ox: number, stride: number) => {
+    // Flowing tail
+    ctx.fillStyle = '#9a3412';
+    rounded(ctx, ox + 4, 26, 12, 16, 5);
+    ctx.fill();
+    // Body
+    ctx.fillStyle = '#c2410c';
+    rounded(ctx, ox + 12, 24, 34, 20, 9);
+    ctx.fill();
+    // Neck & Head
+    rounded(ctx, ox + 38, 10, 14, 22, 6);
+    ctx.fill();
+    rounded(ctx, ox + 42, 10, 18, 12, 5);
+    ctx.fill();
+    // Tan muzzle & mane
+    ctx.fillStyle = '#fed7aa';
+    rounded(ctx, ox + 51, 14, 9, 8, 3);
+    ctx.fill();
+    ctx.fillStyle = '#7c2d12';
+    rounded(ctx, ox + 34, 8, 8, 18, 4);
+    ctx.fill();
+    // Blue eye
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 49, 14, 2.8);
+    ctx.fill();
+    ctx.fillStyle = '#0284c7';
+    circle(ctx, ox + 49.5, 14, 1.6);
+    ctx.fill();
+    // Animated legs
+    ctx.fillStyle = '#c2410c';
+    rounded(ctx, ox + 14 - stride, 41, 6, 17, 3);
+    ctx.fill();
+    rounded(ctx, ox + 22 + stride, 41, 6, 17, 3);
+    ctx.fill();
+    rounded(ctx, ox + 36 - stride, 41, 6, 17, 3);
+    ctx.fill();
+    rounded(ctx, ox + 44 + stride, 41, 6, 17, 3);
+    ctx.fill();
+    // Hooves
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(ox + 14 - stride, 55, 6, 4);
+    ctx.fillRect(ox + 22 + stride, 55, 6, 4);
+    ctx.fillRect(ox + 36 - stride, 55, 6, 4);
+    ctx.fillRect(ox + 44 + stride, 55, 6, 4);
+  };
+  frame(0, -3);
+  frame(64, 3);
+}
+
+function drawStoryBoat(ctx: Ctx): void {
+  // 112x56 wooden rowboat with planks, red stripe, benches, and oar
+  ctx.clearRect(0, 0, 112, 56);
+  // Hull
+  ctx.fillStyle = '#92400e';
+  ctx.beginPath();
+  ctx.moveTo(6, 22);
+  ctx.lineTo(106, 16);
+  ctx.lineTo(90, 48);
+  ctx.lineTo(22, 48);
+  ctx.closePath();
+  ctx.fill();
+  // Red hull stripe
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(18, 36, 76, 4);
+  // Inner benches
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(28, 22, 16, 4);
+  ctx.fillRect(54, 20, 16, 4);
+  ctx.fillRect(78, 19, 14, 4);
+  // Oar
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(52, 22);
+  ctx.lineTo(36, 52);
+  ctx.stroke();
+}
+
+function drawStoryGuard(ctx: Ctx): void {
+  // 48x64 masked cyberpunk kidnapper/guard
+  ctx.clearRect(0, 0, 48, 64);
+  ctx.fillStyle = '#1e1b4b';
+  rounded(ctx, 12, 10, 24, 20, 8);
+  ctx.fill();
+  // Glowing red visor mask
+  ctx.fillStyle = '#ff2a6d';
+  rounded(ctx, 15, 16, 18, 7, 3);
+  ctx.fill();
+  // Armored suit
+  ctx.fillStyle = '#312e81';
+  rounded(ctx, 10, 30, 28, 20, 5);
+  ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  rounded(ctx, 12, 48, 10, 12, 3);
+  ctx.fill();
+  rounded(ctx, 26, 48, 10, 12, 3);
+  ctx.fill();
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -1021,6 +1250,11 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.shield, 28, 28, drawShield);
   makeCanvas(scene, TEX.boostPad, 32, 16, drawBoostPad);
   makeCanvas(scene, TEX.disco, 32, 40, drawDisco);
+  makeCanvas(scene, TEX.storyMale, 48, 64, drawStoryMale);
+  makeCanvas(scene, TEX.storyFemale, 48, 64, drawStoryFemale);
+  makeCanvas(scene, TEX.storyHorse, 128, 64, drawStoryHorse);
+  makeCanvas(scene, TEX.storyBoat, 112, 56, drawStoryBoat);
+  makeCanvas(scene, TEX.storyGuard, 48, 64, drawStoryGuard);
 
   // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {
@@ -1032,6 +1266,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.checkpoint, 2, 32, 48);
   addStripFrames(scene, TEX.snake, 3, 48, 48);
   addStripFrames(scene, TEX.boss, 2, 48, 48);
+  addStripFrames(scene, TEX.storyHorse, 2, 64, 64);
 }
 
 function addStripFrames(

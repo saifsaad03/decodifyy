@@ -56,6 +56,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     4,
     -1,
   );
+
+  create(
+    scene,
+    'horse-gallop',
+    [
+      { key: TEX.storyHorse, frame: 0 },
+      { key: TEX.storyHorse, frame: 1 },
+    ],
+    8,
+    -1,
+  );
 }
 
 function create(

@@ -131,25 +131,22 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // Animated hero showcase on left
-    const hero = this.add.sprite(170, 310, PLAYER_SPEC.texture, 0).setScale(3.8);
-    hero.play('player-sprint');
+    // Male & Female protagonist showcase on Title Screen
+    const male = this.add.sprite(165, 298, TEX.storyMale).setScale(2.1);
     this.tweens.add({
-      targets: hero,
-      y: 292,
-      duration: 520,
+      targets: male,
+      y: 282,
+      duration: 580,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
 
-    // Hovering cyber-bird companion on right
-    const bird = this.add.sprite(GAME.WIDTH - 170, 290, TEX.bird, 0).setScale(2.6).setFlipX(true);
-    bird.play('bird-fly');
+    const female = this.add.sprite(GAME.WIDTH - 165, 298, TEX.storyFemale).setScale(2.1);
     this.tweens.add({
-      targets: bird,
-      y: 266,
-      duration: 680,
+      targets: female,
+      y: 282,
+      duration: 640,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
