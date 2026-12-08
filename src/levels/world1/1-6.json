@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Press Z to toggle Auto Sprint! Press E for 5s invincible Energy Rush!",
+  "hint": "Press Z or double-tap D to Auto Sprint! Press E for 5s invincible Energy Rush!",
   "map": [
     "......................................................................................................................................................",
     "......................................................................................................................................................",
@@ -57,6 +57,21 @@
     {
       "type": "powerup.magnet",
       "x": 13,
+      "y": 14
+    },
+    {
+      "type": "pad.boost",
+      "x": 18,
+      "y": 14
+    },
+    {
+      "type": "interact.crate",
+      "x": 44,
+      "y": 14
+    },
+    {
+      "type": "powerup.shield",
+      "x": 74,
       "y": 14
     },
     {

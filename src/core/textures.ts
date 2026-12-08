@@ -42,6 +42,10 @@ export const TEX = {
   drone: 'drone',
   charger: 'charger',
   friendBot: 'friend-bot',
+  crate: 'crate',
+  shield: 'shield',
+  boostPad: 'boost-pad',
+  disco: 'disco',
 } as const;
 
 /** The hero sheet is 16 frames of 32×32, laid out left to right. */
@@ -918,6 +922,67 @@ function drawFriendBot(ctx: Ctx): void {
   ctx.fill();
 }
 
+function drawCrate(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#1e293b';
+  rounded(ctx, 2, 2, 28, 28, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#ffe96b';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(3, 3, 26, 26);
+  // '?' symbol
+  ctx.fillStyle = '#ffe96b';
+  ctx.fillRect(12, 8, 8, 3);
+  ctx.fillRect(17, 11, 3, 4);
+  ctx.fillRect(14, 15, 4, 3);
+  ctx.fillRect(14, 21, 4, 3);
+}
+
+function drawShield(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+  ctx.fillStyle = 'rgba(59, 232, 255, 0.25)';
+  circle(ctx, 14, 14, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#3be8ff';
+  ctx.lineWidth = 2.5;
+  circle(ctx, 14, 14, 10);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, 11, 10, 2.5);
+  ctx.fill();
+}
+
+function drawBoostPad(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 16);
+  ctx.fillStyle = '#0f172a';
+  rounded(ctx, 1, 6, 30, 9, 3);
+  ctx.fill();
+  // Glowing neon chevrons >>
+  ctx.strokeStyle = '#3be8ff';
+  ctx.lineWidth = 2.5;
+  [8, 17].forEach((x) => {
+    ctx.beginPath();
+    ctx.moveTo(x, 7);
+    ctx.lineTo(x + 5, 10.5);
+    ctx.lineTo(x, 14);
+    ctx.stroke();
+  });
+}
+
+function drawDisco(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 40);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(13, 18, 6, 22);
+  // Disco cyber orb
+  circle(ctx, 16, 12, 10);
+  ctx.fillStyle = '#ff3df0';
+  ctx.fill();
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(9, 8, 6, 4);
+  ctx.fillStyle = '#ffe96b';
+  ctx.fillRect(16, 12, 6, 4);
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -952,6 +1017,10 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.drone, 32, 32, drawDrone);
   makeCanvas(scene, TEX.charger, 32, 32, drawCharger);
   makeCanvas(scene, TEX.friendBot, 28, 28, drawFriendBot);
+  makeCanvas(scene, TEX.crate, 32, 32, drawCrate);
+  makeCanvas(scene, TEX.shield, 28, 28, drawShield);
+  makeCanvas(scene, TEX.boostPad, 32, 16, drawBoostPad);
+  makeCanvas(scene, TEX.disco, 32, 40, drawDisco);
 
   // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {

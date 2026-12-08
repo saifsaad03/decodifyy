@@ -50,6 +50,26 @@
       "y": 14
     },
     {
+      "type": "interact.crate",
+      "x": 20,
+      "y": 14
+    },
+    {
+      "type": "powerup.shield",
+      "x": 60,
+      "y": 14
+    },
+    {
+      "type": "pad.boost",
+      "x": 70,
+      "y": 14
+    },
+    {
+      "type": "interact.disco",
+      "x": 108,
+      "y": 6
+    },
+    {
       "type": "prop.sign",
       "x": 12,
       "y": 14

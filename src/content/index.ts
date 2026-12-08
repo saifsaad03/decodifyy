@@ -1,8 +1,10 @@
 import { registerEntity } from '@/core/Registry';
 import { BirdToken } from '@/entities/BirdToken';
+import { BoostPad } from '@/entities/BoostPad';
 import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
 import { CyberProp } from '@/entities/CyberProp';
+import { DiscoTerminal } from '@/entities/DiscoTerminal';
 import { EmptyHole } from '@/entities/EmptyHole';
 import { EnergyBooster } from '@/entities/EnergyBooster';
 import { FriendBot } from '@/entities/FriendBot';
@@ -10,8 +12,10 @@ import { Goal } from '@/entities/Goal';
 import { LaserGate } from '@/entities/LaserGate';
 import { MagnetPowerup } from '@/entities/MagnetPowerup';
 import { MovingPlatform } from '@/entities/MovingPlatform';
+import { MysteryCrate } from '@/entities/MysteryCrate';
 import { Npc } from '@/entities/Npc';
 import { RotatingBarrier } from '@/entities/RotatingBarrier';
+import { ShieldPowerup } from '@/entities/ShieldPowerup';
 import { TunnelBlock } from '@/entities/TunnelBlock';
 import { BossGlitch } from '@/entities/enemies/BossGlitch';
 import { BurrowSnake } from '@/entities/enemies/BurrowSnake';
@@ -80,3 +84,8 @@ registerEntity('obstacle.barrier', (scene, spec) => {
 
 registerEntity('prop.cat', (scene, spec) => new CyberProp(scene, spec.x, spec.y, 'cat'));
 registerEntity('prop.sign', (scene, spec) => new CyberProp(scene, spec.x, spec.y, 'sign'));
+
+registerEntity('interact.crate', (scene, spec) => new MysteryCrate(scene, spec.x, spec.y));
+registerEntity('powerup.shield', (scene, spec) => new ShieldPowerup(scene, spec.x, spec.y));
+registerEntity('pad.boost', (scene, spec) => new BoostPad(scene, spec.x, spec.y));
+registerEntity('interact.disco', (scene, spec) => new DiscoTerminal(scene, spec.x, spec.y));

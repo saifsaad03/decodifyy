@@ -214,6 +214,16 @@
       "speed": 90
     },
     {
+      "type": "interact.crate",
+      "x": 16,
+      "y": 14
+    },
+    {
+      "type": "pad.boost",
+      "x": 46,
+      "y": 14
+    },
+    {
       "type": "npc.friend",
       "x": 8,
       "y": 14

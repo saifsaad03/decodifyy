@@ -45,6 +45,26 @@
       "y": 14
     },
     {
+      "type": "interact.crate",
+      "x": 18,
+      "y": 14
+    },
+    {
+      "type": "powerup.shield",
+      "x": 34,
+      "y": 14
+    },
+    {
+      "type": "pad.boost",
+      "x": 130,
+      "y": 14
+    },
+    {
+      "type": "interact.disco",
+      "x": 142,
+      "y": 14
+    },
+    {
       "type": "booster.energy",
       "x": 9,
       "y": 11

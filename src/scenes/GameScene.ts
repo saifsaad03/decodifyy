@@ -9,15 +9,19 @@ import { playCoinCombo, playSfx, startBackgroundMusic, syncMuteState, toggleMute
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { BirdToken } from '@/entities/BirdToken';
+import type { BoostPad } from '@/entities/BoostPad';
 import type { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
+import type { DiscoTerminal } from '@/entities/DiscoTerminal';
 import type { Enemy } from '@/entities/Enemy';
 import type { EnergyBooster } from '@/entities/EnergyBooster';
 import type { LaserGate } from '@/entities/LaserGate';
 import type { MagnetPowerup } from '@/entities/MagnetPowerup';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
+import type { MysteryCrate } from '@/entities/MysteryCrate';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
+import type { ShieldPowerup } from '@/entities/ShieldPowerup';
 import type { Spring } from '@/entities/Spring';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { EnvironmentSystem } from '@/systems/EnvironmentSystem';
@@ -38,6 +42,10 @@ export interface WorldGroups {
   boosters: Phaser.Physics.Arcade.Group;
   birdTokens: Phaser.Physics.Arcade.Group;
   magnets: Phaser.Physics.Arcade.Group;
+  crates: Phaser.Physics.Arcade.Group;
+  shields: Phaser.Physics.Arcade.Group;
+  boostPads: Phaser.Physics.Arcade.StaticGroup;
+  discos: Phaser.Physics.Arcade.StaticGroup;
   checkpoints: Phaser.Physics.Arcade.StaticGroup;
   lasers: Phaser.Physics.Arcade.Group;
   tunnels: Phaser.Physics.Arcade.Group;
@@ -66,6 +74,8 @@ export class GameScene extends Phaser.Scene {
   private lastCoinAt = 0;
   private magnetUntil = 0;
   private magnetRing?: Phaser.GameObjects.Arc;
+  private hasShield = false;
+  private shieldRing?: Phaser.GameObjects.Arc;
   private tuning?: TuningPanel;
   private env?: EnvironmentSystem;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -90,6 +100,8 @@ export class GameScene extends Phaser.Scene {
     this.coinCombo = 0;
     this.lastCoinAt = 0;
     this.magnetUntil = 0;
+    this.hasShield = false;
+    this.shieldRing = undefined;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -111,6 +123,10 @@ export class GameScene extends Phaser.Scene {
       boosters: this.physics.add.group({ allowGravity: false }),
       birdTokens: this.physics.add.group({ allowGravity: false }),
       magnets: this.physics.add.group({ allowGravity: false }),
+      crates: this.physics.add.group({ allowGravity: false }),
+      shields: this.physics.add.group({ allowGravity: false }),
+      boostPads: this.physics.add.staticGroup(),
+      discos: this.physics.add.staticGroup(),
       checkpoints: this.physics.add.staticGroup(),
       lasers: this.physics.add.group({ allowGravity: false }),
       tunnels: this.physics.add.group({ allowGravity: false, immovable: true }),
@@ -184,6 +200,7 @@ export class GameScene extends Phaser.Scene {
     this.player.update(time, delta);
     this.carryRiders();
     this.updateMagnet(time);
+    this.updateShield(time);
     this.updateComboDecay(time);
 
     if (!this.inSkyBonus) {
@@ -240,6 +257,27 @@ export class GameScene extends Phaser.Scene {
       this.handleMagnet(object as MagnetPowerup);
     });
 
+    this.physics.add.overlap(this.player, this.groups.crates, (_p, object) => {
+      (object as MysteryCrate).open();
+    });
+
+    this.physics.add.overlap(this.player, this.groups.shields, (_p, object) => {
+      this.handleShield(object as ShieldPowerup);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.boostPads, (_p, object) => {
+      const pad = object as BoostPad;
+      if (pad.trigger(this.time.now)) {
+        this.player.body.setVelocityX(this.player.direction * 480);
+        this.burst(pad.x, pad.y, 0x3be8ff, 8);
+        this.floatText(pad.x, pad.y - 16, 'TURBO!', '#3be8ff');
+      }
+    });
+
+    this.physics.add.overlap(this.player, this.groups.discos, (_p, object) => {
+      (object as DiscoTerminal).activate();
+    });
+
     this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
       (object as Checkpoint).activate(this.levelDef.id);
     });
@@ -257,6 +295,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.groups.lasers, (_p, object) => {
       const laser = object as LaserGate;
       if (!this.inSkyBonus && laser.isDangerous && !this.player.isRushing(this.time.now)) {
+        if (this.tryAbsorbWithShield()) return;
         if (this.player.hurt(laser.x, this.time.now)) {
           this.burst(this.player.x, this.player.y, 0xff2a6d, 6);
           if (!gameState.loseLife()) this.gameOver();
@@ -336,6 +375,34 @@ export class GameScene extends Phaser.Scene {
     bus.emit('toast', { text: 'ENERGY BOOSTER COLLECTED! PRESS E TO RUSH!' });
   }
 
+  private handleShield(shield: ShieldPowerup): void {
+    if (!shield.collect()) return;
+    this.hasShield = true;
+    if (!this.shieldRing) {
+      this.shieldRing = this.add
+        .circle(this.player.x, this.player.y, 20, 0x3be8ff, 0.14)
+        .setStrokeStyle(2, 0xff3df0, 0.9)
+        .setDepth(DEPTH.player + 1);
+    }
+    playSfx(this, 'booster');
+    this.burst(shield.x, shield.y, 0xff3df0, 10);
+    this.floatText(shield.x, shield.y - 12, 'CYBER SHIELD!', '#3be8ff');
+    bus.emit('toast', { text: 'CYBER SHIELD ACTIVE! ABSORBS 1 HIT!' });
+  }
+
+  private tryAbsorbWithShield(): boolean {
+    if (!this.hasShield) return false;
+    this.hasShield = false;
+    this.shieldRing?.destroy();
+    this.shieldRing = undefined;
+    this.player.grantInvulnerability(1200, this.time.now);
+    playSfx(this, 'stomp');
+    this.cameras.main.shake(90, 0.005);
+    this.burst(this.player.x, this.player.y, 0x3be8ff, 14);
+    this.floatText(this.player.x, this.player.y - 16, 'SHIELD BLOCKED!', '#3be8ff');
+    return true;
+  }
+
   private handleBirdToken(token: BirdToken): void {
     if (this.inSkyBonus || !token.collect()) return;
     playSfx(this, 'bird');
@@ -361,6 +428,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    if (this.tryAbsorbWithShield()) return;
     if (!player.hurt(enemy.x, this.time.now)) return;
     this.hitstop(60);
     this.cameras.main.shake(100, 0.0055);
@@ -621,6 +689,12 @@ export class GameScene extends Phaser.Scene {
         coin.body.updateFromGameObject();
       }
     }
+  }
+
+  private updateShield(time: number): void {
+    if (!this.hasShield || !this.shieldRing) return;
+    this.shieldRing.setPosition(this.player.x, this.player.y);
+    this.shieldRing.setScale(0.95 + 0.08 * Math.sin(time * 0.01));
   }
 
   private updateComboDecay(time: number): void {
