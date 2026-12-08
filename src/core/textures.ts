@@ -137,25 +137,25 @@ function drawOneway(ctx: Ctx): void {
 
 function drawSpike(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
-  ctx.fillStyle = '#3d4450';
+  ctx.fillStyle = '#1e2745';
   ctx.fillRect(2, 26, 28, 5);
-  ctx.fillStyle = '#c9d1d9';
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fillStyle = '#ff2a6d';
+  ctx.strokeStyle = '#ff8ba5';
   ctx.lineWidth = 1;
   for (let i = 0; i < 4; i++) {
     const x = 2 + i * 7;
     ctx.beginPath();
     ctx.moveTo(x, 26);
-    ctx.lineTo(x + 3.5, 12);
+    ctx.lineTo(x + 3.5, 11);
     ctx.lineTo(x + 7, 26);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.fillStyle = '#ffd1e0';
   for (let i = 0; i < 4; i++) {
     const x = 2 + i * 7;
-    ctx.fillRect(x + 3, 16, 1, 8);
+    ctx.fillRect(x + 3, 15, 1, 9);
   }
 }
 
@@ -183,16 +183,17 @@ function drawSpring(ctx: Ctx): void {
 
 function drawPlatform(ctx: Ctx): void {
   ctx.clearRect(0, 0, 96, 24);
-  ctx.fillStyle = '#b07a3c';
-  rounded(ctx, 0, 2, 96, 18, 5);
+  // Metallic cyber hull
+  ctx.fillStyle = '#1b264a';
+  rounded(ctx, 0, 3, 96, 16, 5);
   ctx.fill();
-  ctx.fillStyle = '#d79a55';
-  ctx.fillRect(2, 3, 92, 5);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-  ctx.fillRect(2, 17, 92, 3);
-  ctx.fillStyle = '#5d3d1c';
-  [10, 48, 86].forEach((x) => {
-    circle(ctx, x, 11, 2);
+  // Glowing cyan top rail
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(2, 3, 92, 4);
+  // Thruster vents underneath
+  ctx.fillStyle = '#ff3df0';
+  [14, 48, 82].forEach((x) => {
+    rounded(ctx, x - 6, 18, 12, 4, 2);
     ctx.fill();
   });
 }
