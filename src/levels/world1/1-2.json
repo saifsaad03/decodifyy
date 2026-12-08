@@ -214,6 +214,11 @@
       "speed": 90
     },
     {
+      "type": "npc.friend",
+      "x": 8,
+      "y": 14
+    },
+    {
       "type": "powerup.bird",
       "x": 20,
       "y": 14

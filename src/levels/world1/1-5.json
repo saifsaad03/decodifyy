@@ -32,6 +32,7 @@
   ],
   "objects": [
     { "type": "npc.keeper", "x": 5, "y": 14, "name": "Diggs", "lines": ["Some holes are empty. Some bite.", "Wait for the purple dust cue!"] },
+    { "type": "npc.friend", "x": 7, "y": 14 },
     { "type": "prop.cat", "x": 8, "y": 14 },
     { "type": "coin", "x": 9, "y": 11 },
     { "type": "coin", "x": 11, "y": 11 },

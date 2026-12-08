@@ -39,6 +39,9 @@ export const TEX = {
   propCat: 'prop-cat',
   propSign: 'prop-sign',
   magnet: 'magnet',
+  drone: 'drone',
+  charger: 'charger',
+  friendBot: 'friend-bot',
 } as const;
 
 /** The hero sheet is 16 frames of 32×32, laid out left to right. */
@@ -784,6 +787,74 @@ function drawMagnet(ctx: Ctx): void {
   ctx.fillRect(18.5, 4, 5, 3);
 }
 
+function drawDrone(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Rotor blades
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(3, 5, 10, 3);
+  ctx.fillRect(19, 5, 10, 3);
+  // Chassis
+  ctx.fillStyle = '#1e293b';
+  rounded(ctx, 5, 9, 22, 14, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#ff3df0';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Glowing red-pink cyclops eye
+  ctx.fillStyle = '#ff2a6d';
+  circle(ctx, 16, 16, 4);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, 15, 15, 1.4);
+  ctx.fill();
+}
+
+function drawCharger(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Horns
+  ctx.fillStyle = '#ffe96b';
+  ctx.fillRect(4, 6, 4, 6);
+  ctx.fillRect(24, 6, 4, 6);
+  // Armored body
+  ctx.fillStyle = '#7f1d1d';
+  rounded(ctx, 5, 10, 22, 17, 5);
+  ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  rounded(ctx, 7, 11, 18, 7, 3);
+  ctx.fill();
+  // Angry eyes
+  ctx.fillStyle = '#ffe96b';
+  ctx.fillRect(9, 15, 5, 3);
+  ctx.fillRect(18, 15, 5, 3);
+  // Wheels
+  ctx.fillStyle = '#0f172a';
+  circle(ctx, 10, 28, 3);
+  ctx.fill();
+  circle(ctx, 22, 28, 3);
+  ctx.fill();
+}
+
+function drawFriendBot(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+  // Halo / antenna
+  ctx.fillStyle = '#7ef2d0';
+  circle(ctx, 14, 4, 2.5);
+  ctx.fill();
+  // Cute round companion drone
+  ctx.fillStyle = '#0ea5e9';
+  rounded(ctx, 4, 7, 20, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = '#090e1f';
+  rounded(ctx, 7, 11, 14, 7, 3);
+  ctx.fill();
+  // Happy eyes ^ ^
+  ctx.fillStyle = '#7ef2d0';
+  circle(ctx, 11, 14.5, 1.8);
+  ctx.fill();
+  circle(ctx, 17, 14.5, 1.8);
+  ctx.fill();
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -815,6 +886,9 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.propCat, 36, 24, drawPropCat);
   makeCanvas(scene, TEX.propSign, 32, 40, drawPropSign);
   makeCanvas(scene, TEX.magnet, 28, 28, drawMagnet);
+  makeCanvas(scene, TEX.drone, 32, 32, drawDrone);
+  makeCanvas(scene, TEX.charger, 32, 32, drawCharger);
+  makeCanvas(scene, TEX.friendBot, 28, 28, drawFriendBot);
 
   // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {

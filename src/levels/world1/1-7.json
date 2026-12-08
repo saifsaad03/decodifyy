@@ -37,6 +37,8 @@
     { "type": "obstacle.tunnel", "x": 23, "y": 14 },
     { "type": "obstacle.tunnel", "x": 24, "y": 14 },
     { "type": "enemy.walker", "x": 28, "y": 14 },
+    { "type": "enemy.drone", "x": 42, "y": 11 },
+    { "type": "enemy.charger", "x": 58, "y": 14 },
     { "type": "checkpoint", "x": 38, "y": 14 },
     { "type": "booster.energy", "x": 45, "y": 7 },
     { "type": "hole.empty", "x": 48, "y": 14 },

@@ -207,37 +207,69 @@ export function playCoinCombo(scene: Phaser.Scene, combo: number): void {
   tone(base, base * 1.32, 0.09, 'sine', 0.09);
 }
 
-const BASS_NOTES = [110, 110, 130.8, 146.8, 110, 110, 164.8, 146.8];
+const BASS_NOTES = [110, 110, 130.8, 146.8, 98, 98, 164.8, 146.8];
+const LEAD_NOTES = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
 
-/** Start subtle cyberpunk chiptune bassline after first user gesture. */
+/** Start multi-track cyberpunk synthwave loop (bass + arp lead + hi-hat) after first gesture. */
 export function startBackgroundMusic(scene: Phaser.Scene): void {
   if (musicStarted) return;
   musicStarted = true;
 
   if (scene.sound.get('music')) {
-    scene.sound.play('music', { loop: true, volume: 0.3 });
+    scene.sound.play('music', { loop: true, volume: 0.35 * musicVol });
     return;
   }
 
   if (typeof window === 'undefined') return;
   musicTimer = window.setInterval(() => {
     if (muted || musicVol <= 0) return;
-    const freq = BASS_NOTES[musicStep % BASS_NOTES.length];
-    musicStep += 1;
     const ctx = getAudioContext();
     if (!ctx) return;
+
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.032 * musicVol, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.15);
-  }, 260);
+    const step = musicStep % BASS_NOTES.length;
+    musicStep += 1;
+
+    // 1. Driving synth bass
+    const bassFreq = BASS_NOTES[step];
+    const bassOsc = ctx.createOscillator();
+    const bassGain = ctx.createGain();
+    bassOsc.type = 'sawtooth';
+    bassOsc.frequency.setValueAtTime(bassFreq, now);
+    bassGain.gain.setValueAtTime(0.022 * musicVol, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    bassOsc.connect(bassGain);
+    bassGain.connect(ctx.destination);
+    bassOsc.start(now);
+    bassOsc.stop(now + 0.17);
+
+    // 2. Neon arpeggio lead (every step, softer)
+    const leadFreq = LEAD_NOTES[step];
+    const leadOsc = ctx.createOscillator();
+    const leadGain = ctx.createGain();
+    leadOsc.type = 'triangle';
+    leadOsc.frequency.setValueAtTime(leadFreq, now);
+    leadGain.gain.setValueAtTime(0.015 * musicVol, now);
+    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    leadOsc.connect(leadGain);
+    leadGain.connect(ctx.destination);
+    leadOsc.start(now);
+    leadOsc.stop(now + 0.13);
+
+    // 3. Crisp hi-hat tick on off-beats
+    if (step % 2 === 1) {
+      const hatOsc = ctx.createOscillator();
+      const hatGain = ctx.createGain();
+      hatOsc.type = 'square';
+      hatOsc.frequency.setValueAtTime(2400, now);
+      hatGain.gain.setValueAtTime(0.008 * musicVol, now);
+      hatGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.03);
+      hatOsc.connect(hatGain);
+      hatGain.connect(ctx.destination);
+      hatOsc.start(now);
+      hatOsc.stop(now + 0.035);
+    }
+  }, 190);
 }
 
 export function stopBackgroundMusic(): void {

@@ -41,6 +41,7 @@
     { "type": "coin", "x": 37, "y": 5 },
     { "type": "coin", "x": 39, "y": 5 },
     { "type": "enemy.walker", "x": 24, "y": 14 },
+    { "type": "enemy.drone", "x": 36, "y": 11 },
     { "type": "enemy.walker", "x": 47, "y": 14 },
     { "type": "obstacle.tunnel", "x": 53, "y": 14 },
     { "type": "obstacle.tunnel", "x": 54, "y": 14 },

@@ -5,6 +5,7 @@ import { Coin } from '@/entities/Coin';
 import { CyberProp } from '@/entities/CyberProp';
 import { EmptyHole } from '@/entities/EmptyHole';
 import { EnergyBooster } from '@/entities/EnergyBooster';
+import { FriendBot } from '@/entities/FriendBot';
 import { Goal } from '@/entities/Goal';
 import { LaserGate } from '@/entities/LaserGate';
 import { MagnetPowerup } from '@/entities/MagnetPowerup';
@@ -14,6 +15,8 @@ import { RotatingBarrier } from '@/entities/RotatingBarrier';
 import { TunnelBlock } from '@/entities/TunnelBlock';
 import { BossGlitch } from '@/entities/enemies/BossGlitch';
 import { BurrowSnake } from '@/entities/enemies/BurrowSnake';
+import { CyberDrone } from '@/entities/enemies/CyberDrone';
+import { NeonCharger } from '@/entities/enemies/NeonCharger';
 import { Walker } from '@/entities/enemies/Walker';
 
 /* ------------------------------------------------------------ built-ins */
@@ -43,6 +46,12 @@ registerEntity('npc.keeper', (scene, spec) => {
 /* ----------------------------------------------------- Decodify Upgrade */
 
 registerEntity('enemy.snake', (scene, spec) => new BurrowSnake(scene, spec.x, spec.y));
+
+registerEntity('enemy.drone', (scene, spec) => new CyberDrone(scene, spec.x, spec.y));
+
+registerEntity('enemy.charger', (scene, spec) => new NeonCharger(scene, spec.x, spec.y));
+
+registerEntity('npc.friend', (scene, spec) => new FriendBot(scene, spec.x, spec.y));
 
 registerEntity('hole.empty', (scene, spec) => new EmptyHole(scene, spec.x, spec.y));
 
