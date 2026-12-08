@@ -86,28 +86,35 @@ function circle(ctx: Ctx, x: number, y: number, r: number): void {
 /* ------------------------------------------------------------------ tiles */
 
 function drawDirt(ctx: Ctx): void {
-  ctx.fillStyle = '#141b33';
+  ctx.fillStyle = '#0f1629';
   ctx.fillRect(0, 0, 32, 32);
 
-  // Circuit-board lines
-  ctx.strokeStyle = 'rgba(59, 232, 255, 0.16)';
-  ctx.lineWidth = 1;
+  // Beveled cyber-steel plate + rivets
+  ctx.fillStyle = '#172038';
+  ctx.fillRect(2, 2, 28, 28);
+  ctx.fillStyle = '#253256';
+  ctx.fillRect(4, 4, 3, 3);
+  ctx.fillRect(25, 4, 3, 3);
+  ctx.fillRect(4, 25, 3, 3);
+  ctx.fillRect(25, 25, 3, 3);
+
+  // Glowing circuit-board conduits
+  ctx.strokeStyle = 'rgba(59, 232, 255, 0.22)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(4, 10);
-  ctx.lineTo(14, 10);
-  ctx.lineTo(18, 16);
-  ctx.lineTo(28, 16);
-  ctx.moveTo(10, 24);
-  ctx.lineTo(24, 24);
+  ctx.moveTo(4, 12);
+  ctx.lineTo(14, 12);
+  ctx.lineTo(18, 18);
+  ctx.lineTo(28, 18);
   ctx.stroke();
 
   const rand = seededRandom(7);
-  ctx.fillStyle = 'rgba(255, 61, 240, 0.18)';
-  for (let i = 0; i < 4; i++) {
-    ctx.fillRect(4 + Math.floor(rand() * 22), 6 + Math.floor(rand() * 20), 3, 3);
+  ctx.fillStyle = 'rgba(255, 61, 240, 0.25)';
+  for (let i = 0; i < 3; i++) {
+    ctx.fillRect(6 + Math.floor(rand() * 18), 8 + Math.floor(rand() * 16), 3, 2);
   }
 
-  ctx.strokeStyle = 'rgba(59, 232, 255, 0.25)';
+  ctx.strokeStyle = 'rgba(59, 232, 255, 0.28)';
   ctx.lineWidth = 1;
   ctx.strokeRect(0.5, 0.5, 31, 31);
 }
@@ -115,30 +122,33 @@ function drawDirt(ctx: Ctx): void {
 function drawGrassTop(ctx: Ctx): void {
   drawDirt(ctx);
 
-  // Glowing neon cyber-rail top
-  ctx.fillStyle = '#1f2d56';
-  ctx.fillRect(0, 0, 32, 8);
+  // Beveled neon deck top
+  ctx.fillStyle = '#1e2c54';
+  ctx.fillRect(0, 0, 32, 9);
   ctx.fillStyle = '#3be8ff';
   ctx.fillRect(0, 0, 32, 4);
-  ctx.fillStyle = '#a8f7ff';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, 32, 1.5);
 
-  // Neon data nodes
-  ctx.fillStyle = '#ff3df0';
+  // Dual-tone neon LEDs
   for (let i = 0; i < 4; i++) {
-    ctx.fillRect(4 + i * 8, 5, 3, 2);
+    ctx.fillStyle = i % 2 === 0 ? '#ff3df0' : '#ffe96b';
+    ctx.fillRect(4 + i * 8, 5, 4, 2);
   }
 }
 
 function drawOneway(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
-  ctx.fillStyle = '#1b264a';
-  ctx.fillRect(0, 6, 32, 8);
+  // Holographic energy bridge with metallic emitter brackets
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 5, 5, 11);
+  ctx.fillRect(27, 5, 5, 11);
   ctx.fillStyle = '#ff3df0';
-  ctx.fillRect(0, 6, 32, 3);
+  ctx.fillRect(5, 6, 22, 4);
   ctx.fillStyle = '#3be8ff';
-  ctx.fillRect(4, 10, 8, 2);
-  ctx.fillRect(20, 10, 8, 2);
+  ctx.fillRect(5, 10, 22, 3);
+  ctx.fillStyle = 'rgba(59, 232, 255, 0.3)';
+  ctx.fillRect(6, 13, 20, 3);
 }
 
 function drawSpike(ctx: Ctx): void {
@@ -620,47 +630,100 @@ function drawCheckpoint(ctx: Ctx): void {
 }
 
 function drawSnakeHole(ctx: Ctx): void {
-  ctx.clearRect(0, 0, 32, 16);
-  // Metallic outer rim
-  ctx.fillStyle = '#1e293b';
+  ctx.clearRect(0, 0, 44, 20);
+  // Cracked dirt / metallic crater rim
+  ctx.fillStyle = '#334155';
   ctx.beginPath();
-  ctx.ellipse(16, 10, 15, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(22, 12, 20, 7, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Dark glowing pit
+  // Ground cracks
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(4, 12);
+  ctx.lineTo(1, 15);
+  ctx.moveTo(40, 12);
+  ctx.lineTo(43, 15);
+  ctx.stroke();
+  // Deep glowing pit
   ctx.fillStyle = '#050712';
   ctx.beginPath();
-  ctx.ellipse(16, 10, 12, 4.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(22, 12, 15, 5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#ff3df0';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 }
 
 function drawSnake(ctx: Ctx): void {
-  ctx.clearRect(0, 0, 64, 32);
-  const drawFrame = (ox: number, bite: boolean) => {
-    ctx.fillStyle = '#3ef08b';
-    rounded(ctx, ox + 8, bite ? 4 : 10, 16, bite ? 26 : 20, 7);
+  // 3 frames of 48x48 (144x48): 0=peeking eyes, 1=emerged coiled, 2=wide-jaw bite + tongue
+  ctx.clearRect(0, 0, 144, 48);
+  const drawFrame = (ox: number, mode: 0 | 1 | 2) => {
+    if (mode === 0) {
+      // Peeking glowing eyes in pit
+      ctx.fillStyle = '#ff2a6d';
+      circle(ctx, ox + 19, 36, 2.5);
+      ctx.fill();
+      circle(ctx, ox + 29, 36, 2.5);
+      ctx.fill();
+      return;
+    }
+
+    const lunge = mode === 2 ? -4 : 0;
+    // Coiled cyber-snake body
+    ctx.fillStyle = '#15803d';
+    rounded(ctx, ox + 10, 32, 28, 14, 7);
     ctx.fill();
-    // Cyber stripes
-    ctx.fillStyle = '#156b3d';
-    ctx.fillRect(ox + 10, bite ? 14 : 18, 12, 3);
-    ctx.fillRect(ox + 10, bite ? 21 : 24, 12, 3);
-    // Angry eyes
-    ctx.fillStyle = '#ff3df0';
-    circle(ctx, ox + 12, bite ? 9 : 15, 2.2);
+    ctx.fillStyle = '#22c55e';
+    rounded(ctx, ox + 14, 16 + lunge, 20, 26, 9);
     ctx.fill();
-    circle(ctx, ox + 20, bite ? 9 : 15, 2.2);
+    // Neon venom stripes
+    ctx.fillStyle = '#a3e635';
+    ctx.fillRect(ox + 16, 24 + lunge, 16, 3);
+    ctx.fillRect(ox + 16, 31 + lunge, 16, 3);
+
+    // Distinct Cobra-like Cyber Head
+    ctx.fillStyle = '#4ade80';
+    rounded(ctx, ox + 11, 6 + lunge, 26, 16, 7);
     ctx.fill();
-    // Fangs when biting
-    if (bite) {
+    ctx.strokeStyle = '#052e16';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Glowing red/pink eyes
+    ctx.fillStyle = '#ff2a6d';
+    circle(ctx, ox + 18, 12 + lunge, 3);
+    ctx.fill();
+    circle(ctx, ox + 30, 12 + lunge, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 18, 11.2 + lunge, 1);
+    ctx.fill();
+    circle(ctx, ox + 30, 11.2 + lunge, 1);
+    ctx.fill();
+
+    if (mode === 2) {
+      // Open jaws + white fangs + forked neon-pink tongue
+      ctx.fillStyle = '#090e1f';
+      rounded(ctx, ox + 15, 17 + lunge, 18, 7, 3);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(ox + 12, 14, 2, 4);
-      ctx.fillRect(ox + 18, 14, 2, 4);
+      ctx.fillRect(ox + 17, 17 + lunge, 3, 4);
+      ctx.fillRect(ox + 28, 17 + lunge, 3, 4);
+      ctx.strokeStyle = '#ff3df0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ox + 24, 23 + lunge);
+      ctx.lineTo(ox + 24, 29 + lunge);
+      ctx.lineTo(ox + 21, 32 + lunge);
+      ctx.moveTo(ox + 24, 29 + lunge);
+      ctx.lineTo(ox + 27, 32 + lunge);
+      ctx.stroke();
     }
   };
-  drawFrame(0, false);
-  drawFrame(32, true);
+  drawFrame(0, 0);
+  drawFrame(48, 1);
+  drawFrame(96, 2);
 }
 
 function drawLaserGate(ctx: Ctx): void {
@@ -877,8 +940,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.birdToken, 28, 28, drawBirdToken);
   makeCanvas(scene, TEX.bird, 80, 32, drawBird);
   makeCanvas(scene, TEX.checkpoint, 64, 48, drawCheckpoint);
-  makeCanvas(scene, TEX.snakeHole, 32, 16, drawSnakeHole);
-  makeCanvas(scene, TEX.snake, 64, 32, drawSnake);
+  makeCanvas(scene, TEX.snakeHole, 44, 20, drawSnakeHole);
+  makeCanvas(scene, TEX.snake, 144, 48, drawSnake);
   makeCanvas(scene, TEX.laserGate, 32, 32, drawLaserGate);
   makeCanvas(scene, TEX.tunnelBlock, 32, 32, drawTunnelBlock);
   makeCanvas(scene, TEX.barrier, 32, 32, drawBarrier);
@@ -898,7 +961,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.walker, 2, 32);
   addStripFrames(scene, TEX.bird, 2, 40, 32);
   addStripFrames(scene, TEX.checkpoint, 2, 32, 48);
-  addStripFrames(scene, TEX.snake, 2, 32, 32);
+  addStripFrames(scene, TEX.snake, 3, 48, 48);
   addStripFrames(scene, TEX.boss, 2, 48, 48);
 }
 

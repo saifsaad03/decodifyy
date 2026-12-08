@@ -7,6 +7,7 @@ import level16 from './world1/1-6.json';
 import level17 from './world1/1-7.json';
 import level18 from './world1/1-8.json';
 import level19 from './world1/1-9.json';
+import level110 from './world1/1-10.json';
 import type { LevelDef } from '@/types';
 
 export interface World {
@@ -29,6 +30,7 @@ export const WORLDS: World[] = [
       level17 as unknown as LevelDef,
       level18 as unknown as LevelDef,
       level19 as unknown as LevelDef,
+      level110 as unknown as LevelDef,
     ],
   },
 ];

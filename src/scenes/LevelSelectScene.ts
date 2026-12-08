@@ -70,18 +70,25 @@ const LEVEL_META: Record<string, LevelMeta> = {
     desc: 'Infiltrate the core and stomp the Glitch Boss 5 times to decode the city!',
     icon: '★',
   },
+  '1-10': {
+    difficulty: 'SHOWCASE',
+    diffColor: '#3be8ff',
+    desc: 'THE ULTIMATE DIGITAL CHAOS: All 9 sectors, every mechanic, and the Glitch Boss!',
+    icon: '⚡',
+  },
 };
 
 const NODE_POSITIONS: Array<{ x: number; y: number }> = [
-  { x: 100, y: 155 },
-  { x: 200, y: 235 },
-  { x: 300, y: 155 },
-  { x: 400, y: 245 },
-  { x: 500, y: 165 },
-  { x: 600, y: 245 },
-  { x: 700, y: 155 },
-  { x: 790, y: 235 },
-  { x: 870, y: 155 },
+  { x: 80, y: 155 },
+  { x: 168, y: 235 },
+  { x: 256, y: 155 },
+  { x: 344, y: 245 },
+  { x: 432, y: 160 },
+  { x: 520, y: 245 },
+  { x: 608, y: 155 },
+  { x: 696, y: 235 },
+  { x: 784, y: 155 },
+  { x: 874, y: 225 },
 ];
 
 interface MapNode {
@@ -273,7 +280,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .text(
         GAME.WIDTH / 2,
         GAME.HEIGHT - 20,
-        '← →  select node      ENTER  launch      1-9  quick play      U  unlock all      ESC  back',
+        '← →  select node      ENTER  launch      1-9 / 0  quick play      U  unlock all      ESC  back',
         { fontFamily: GAME.MONO, fontSize: '12px', color: '#dbe7ff' },
       )
       .setOrigin(0.5);
@@ -290,9 +297,10 @@ export class LevelSelectScene extends Phaser.Scene {
     });
     this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-      const match = /^Digit([1-9])$/.exec(event.code);
+      const match = /^Digit([0-9])$/.exec(event.code);
       if (!match) return;
-      const index = Number(match[1]) - 1;
+      const num = Number(match[1]);
+      const index = num === 0 ? 9 : num - 1;
       if (index < this.nodes.length) {
         this.select(index);
         this.startSelected();
