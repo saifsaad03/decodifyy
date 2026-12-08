@@ -4,15 +4,21 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
+import { playSfx, startBackgroundMusic, syncMuteState, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
-import type { Coin } from '@/entities/Coin';
+import type { BirdToken } from '@/entities/BirdToken';
+import type { Checkpoint } from '@/entities/Checkpoint';
+import { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
+import type { EnergyBooster } from '@/entities/EnergyBooster';
+import type { LaserGate } from '@/entities/LaserGate';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
 import type { Spring } from '@/entities/Spring';
 import { getLevel, nextLevel } from '@/levels/worlds';
+import { EnvironmentSystem } from '@/systems/EnvironmentSystem';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
@@ -27,6 +33,11 @@ export interface WorldGroups {
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
+  boosters: Phaser.Physics.Arcade.Group;
+  birdTokens: Phaser.Physics.Arcade.Group;
+  checkpoints: Phaser.Physics.Arcade.StaticGroup;
+  lasers: Phaser.Physics.Arcade.Group;
+  tunnels: Phaser.Physics.Arcade.Group;
 }
 
 interface GameSceneData {
@@ -35,10 +46,7 @@ interface GameSceneData {
 
 /**
  * The level scene: builds the world, owns the player, and resolves every
- * interaction (collect, stomp, hurt, bounce, finish).
- *
- * Deliberately flat — you can read it top to bottom. Systems live in
- * `src/systems` so this file stays about *rules*, not plumbing.
+ * interaction (collect, stomp, hurt, bounce, checkpoint, booster, bird bonus, finish).
  */
 export class GameScene extends Phaser.Scene {
   groups!: WorldGroups;
@@ -48,8 +56,9 @@ export class GameScene extends Phaser.Scene {
 
   private finished = false;
   private dying = false;
+  private inSkyBonus = false;
   private tuning?: TuningPanel;
-  /** Last-seen platform positions, so we can compute their per-frame motion. */
+  private env?: EnvironmentSystem;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
 
   constructor() {
@@ -67,14 +76,17 @@ export class GameScene extends Phaser.Scene {
     this.levelDef = def;
     this.finished = false;
     this.dying = false;
+    this.inSkyBonus = false;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
+    syncMuteState(this);
 
     this.physics.world.gravity.y = TUNING.gravity;
 
     const theme = resolveTheme(def.theme);
     createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE);
+    this.env = new EnvironmentSystem(this);
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
@@ -83,18 +95,29 @@ export class GameScene extends Phaser.Scene {
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
+      boosters: this.physics.add.group({ allowGravity: false }),
+      birdTokens: this.physics.add.group({ allowGravity: false }),
+      checkpoints: this.physics.add.staticGroup(),
+      lasers: this.physics.add.group({ allowGravity: false }),
+      tunnels: this.physics.add.group({ allowGravity: false, immovable: true }),
     };
 
     this.level = new LevelManager(this, def);
     this.level.build();
 
-    const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    const defaultSpawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    const cp = gameState.checkpoint;
+    const spawn =
+      cp && cp.levelId === def.id ? { x: cp.x, y: cp.y } : defaultSpawn;
+
     this.player = createPlayer(this, spawn.x, spawn.y);
+    if (cp && cp.levelId === def.id) {
+      this.player.grantInvulnerability(1200, this.time.now);
+    }
 
     this.setupCamera();
     this.setupCollisions();
 
-    // HUD is a parallel scene so it never scrolls or fades with the camera.
     this.scene.launch(SCENES.HUD, { levelId: def.id });
     this.scene.bringToTop(SCENES.HUD);
 
@@ -106,28 +129,49 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
     });
+    bus.emit('boosters:changed', { boosters: gameState.boosters });
+    bus.emit('sprint:changed', { active: false });
+    bus.emit('rush:changed', { active: false, remainingMs: 0, totalMs: 5000 });
 
     this.bindKeys();
+    this.input.keyboard?.once('keydown', () => startBackgroundMusic(this));
 
     this.events.once('shutdown', () => {
       this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
+      this.env?.destroy();
+      this.env = undefined;
     });
   }
 
   override update(time: number, delta: number): void {
     if (!this.level || !this.player) return;
 
-    // Live-tunable gravity.
+    this.env?.update(delta);
+
+    if (input.consumeMute()) {
+      const muted = toggleMute(this);
+      bus.emit('toast', { text: muted ? 'AUDIO MUTED (M)' : 'AUDIO UNMUTED (M)' });
+    }
+
     this.physics.world.gravity.y = TUNING.gravity;
 
     if (this.finished || this.dying) return;
 
+    if (!this.inSkyBonus && input.consumeBooster()) {
+      if (gameState.consumeBooster()) {
+        this.player.activateEnergyRush(5000, time);
+        bus.emit('toast', { text: 'ENERGY RUSH! 5s INVINCIBLE SPEED!' });
+      }
+    }
+
     this.player.update(time, delta);
     this.carryRiders();
 
-    if (this.player.y > this.level.heightPx + 120) this.killPlayer();
+    if (!this.inSkyBonus && this.player.y > this.level.heightPx + 120) {
+      this.killPlayer();
+    }
   }
 
   /* ------------------------------------------------------------- setup */
@@ -144,14 +188,28 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.level.solids);
     this.physics.add.collider(this.player, this.level.oneways);
     this.physics.add.collider(this.player, this.groups.platforms);
+    this.physics.add.collider(this.player, this.groups.tunnels);
 
     this.physics.add.collider(this.groups.enemies, this.level.solids);
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
     this.physics.add.collider(this.groups.enemies, this.groups.platforms);
+    this.physics.add.collider(this.groups.enemies, this.groups.tunnels);
     this.physics.add.collider(this.groups.enemies, this.groups.enemies);
 
     this.physics.add.overlap(this.player, this.groups.coins, (_p, object) => {
       this.handleCoin(object as Coin);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.boosters, (_p, object) => {
+      this.handleBooster(object as EnergyBooster);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.birdTokens, (_p, object) => {
+      this.handleBirdToken(object as BirdToken);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
+      (object as Checkpoint).activate(this.levelDef.id);
     });
 
     this.physics.add.overlap(this.player, this.groups.enemies, (_p, object) => {
@@ -159,7 +217,19 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.physics.add.overlap(this.player, this.groups.hazards, () => {
-      this.killPlayer();
+      if (!this.inSkyBonus && !this.player.isRushing(this.time.now)) {
+        this.killPlayer();
+      }
+    });
+
+    this.physics.add.overlap(this.player, this.groups.lasers, (_p, object) => {
+      const laser = object as LaserGate;
+      if (!this.inSkyBonus && laser.isDangerous && !this.player.isRushing(this.time.now)) {
+        if (this.player.hurt(laser.x, this.time.now)) {
+          this.burst(this.player.x, this.player.y, 0xff2a6d, 6);
+          if (!gameState.loseLife()) this.gameOver();
+        }
+      }
     });
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
@@ -172,7 +242,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.level.goal) {
       this.physics.add.overlap(this.player, this.level.goal, () => {
-        this.completeLevel();
+        if (!this.inSkyBonus) this.completeLevel();
       });
     }
   }
@@ -181,7 +251,7 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
     this.input.keyboard?.on('keydown-R', () => {
-      if (!this.finished) this.scene.restart({ levelId: this.levelDef.id });
+      if (!this.finished && !this.inSkyBonus) this.scene.restart({ levelId: this.levelDef.id });
     });
     this.input.keyboard?.on('keydown-BACKTICK', () => {
       if (!this.tuning) this.tuning = new TuningPanel(this);
@@ -194,19 +264,36 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     gameState.addCoin();
+    playSfx(this, 'coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
+  private handleBooster(booster: EnergyBooster): void {
+    if (!booster.collect()) return;
+    playSfx(this, 'booster');
+    this.burst(booster.x, booster.y, 0x3be8ff, 10);
+    bus.emit('toast', { text: 'ENERGY BOOSTER COLLECTED! PRESS E TO RUSH!' });
+  }
+
+  private handleBirdToken(token: BirdToken): void {
+    if (this.inSkyBonus || !token.collect()) return;
+    playSfx(this, 'bird');
+    this.burst(token.x, token.y, 0xffe96b, 12);
+    this.startBirdBonus(token.x, token.y);
+  }
+
   private handleEnemy(enemy: Enemy): void {
-    if (!enemy.alive) return;
+    if (!enemy.alive || this.inSkyBonus) return;
 
     const player = this.player;
+    const rushing = player.isRushing(this.time.now);
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
 
-    if (stomping) {
+    if (stomping || rushing) {
       enemy.kill();
-      player.bounce();
+      if (stomping && !rushing) player.bounce();
       gameState.addScore(enemy.points);
+      playSfx(this, 'stomp');
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;
@@ -219,11 +306,108 @@ export class GameScene extends Phaser.Scene {
 
   private handleSpring(spring: Spring): void {
     const player = this.player;
-    // Only launch when not already travelling upward: avoids re-triggering.
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
     spring.trigger();
     player.springBounce();
+    playSfx(this, 'jump');
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
+  }
+
+  /* --------------------------------------------------- Sky Bonus Ride */
+
+  private startBirdBonus(returnX: number, returnY: number): void {
+    this.inSkyBonus = true;
+    const player = this.player;
+    player.restoreStandingHitbox();
+    player.controlLocked = true;
+    player.body.setAllowGravity(false);
+    player.body.setVelocity(0, 0);
+
+    const cam = this.cameras.main;
+    const skyY = -340;
+    cam.setBounds(0, -560, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT) + 560);
+
+    // Sky backdrop + clouds
+    const skyBg = this.add
+      .rectangle(this.level.widthPx / 2, -320, this.level.widthPx + 400, 480, 0x3b82f6, 0.25)
+      .setDepth(DEPTH.background + 1);
+
+    const bird = this.add
+      .sprite(returnX - 80, returnY - 60, TEX.bird, 0)
+      .setDepth(DEPTH.player + 1)
+      .play('bird-fly');
+
+    const bonusCoins: Coin[] = [];
+    const startX = Math.max(120, returnX - 180);
+    for (let i = 0; i < 16; i++) {
+      const cx = startX + i * 38;
+      const cy = skyY + Math.sin(i * 0.7) * 55;
+      const c = new Coin(this, cx, cy);
+      bonusCoins.push(c);
+    }
+
+    bus.emit('toast', { text: 'BIRD RESCUE! SKY BONUS — STEER WITH ARROWS / WASD!' });
+
+    // Fly up to sky lane
+    this.tweens.add({
+      targets: bird,
+      x: returnX,
+      y: skyY,
+      duration: 750,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        player.setPosition(bird.x, bird.y - 14);
+        player.body.updateFromGameObject();
+      },
+      onComplete: () => {
+        const rideEvent = this.time.addEvent({
+          delay: 16,
+          repeat: 340, // ~5.5 seconds of free sky flight
+          callback: () => {
+            if (!bird.active || this.finished) return;
+            const vx = ((input.right ? 1 : 0) - (input.left ? 1 : 0)) * 220 + 65;
+            const vy = ((input.down ? 1 : 0) - (input.jumpHeld ? 1 : 0)) * 180;
+            bird.x = Phaser.Math.Clamp(bird.x + vx * 0.016, 48, this.level.widthPx - 48);
+            bird.y = Phaser.Math.Clamp(bird.y + vy * 0.016, -470, -180);
+            player.setPosition(bird.x, bird.y - 14);
+            player.body.updateFromGameObject();
+          },
+        });
+
+        this.time.delayedCall(5600, () => {
+          rideEvent.remove(false);
+          // Fly safely back to returnX, returnY - 12
+          this.tweens.add({
+            targets: bird,
+            x: returnX,
+            y: returnY - 16,
+            duration: 750,
+            ease: 'Sine.easeInOut',
+            onUpdate: () => {
+              player.setPosition(bird.x, bird.y - 14);
+              player.body.updateFromGameObject();
+            },
+            onComplete: () => {
+              bird.destroy();
+              skyBg.destroy();
+              bonusCoins.forEach((c) => {
+                if (c.active) c.destroy();
+              });
+              cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT));
+              player.setPosition(returnX, returnY - 16);
+              player.body.setAllowGravity(true);
+              player.body.setVelocity(0, 0);
+              player.restoreStandingHitbox();
+              player.grantInvulnerability(1200, this.time.now);
+              player.controlLocked = false;
+              this.inSkyBonus = false;
+              playSfx(this, 'bird');
+              bus.emit('toast', { text: 'BACK TO THE DIGITAL CITY!' });
+            },
+          });
+        });
+      },
+    });
   }
 
   /* ------------------------------------------------------------- state */
@@ -244,6 +428,7 @@ export class GameScene extends Phaser.Scene {
 
   private gameOver(): void {
     if (this.finished) return;
+    playSfx(this, 'gameover');
     this.time.delayedCall(120, () => this.finishRun('gameover'));
   }
 
@@ -253,6 +438,7 @@ export class GameScene extends Phaser.Scene {
 
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;
+    playSfx(this, 'win');
 
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
@@ -299,14 +485,6 @@ export class GameScene extends Phaser.Scene {
 
   /* -------------------------------------------------------- platform ride */
 
-  /**
-   * Carry whoever stands on a moving platform by its per-frame motion.
-   *
-   * We cannot use `platform.body.deltaX()` here: Arcade resets its delta after
-   * the physics step, so by the time the scene's `update` runs it is always 0.
-   * Instead we remember where each platform was last frame and move the rider
-   * by the difference.
-   */
   private carryRiders(): void {
     const body = this.player.body;
     const seen = new Set<MovingPlatform>();

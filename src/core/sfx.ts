@@ -1,0 +1,239 @@
+import Phaser from 'phaser';
+import { bus } from '@/core/EventBus';
+
+const MUTE_KEY = 'decodify.muted.v1';
+const MUSIC_VOL_KEY = 'decodify.musicVol.v1';
+const SFX_VOL_KEY = 'decodify.sfxVol.v1';
+
+export type SfxKey =
+  | 'jump'
+  | 'doubleJump'
+  | 'slide'
+  | 'sprint'
+  | 'coin'
+  | 'booster'
+  | 'rush'
+  | 'stomp'
+  | 'hurt'
+  | 'checkpoint'
+  | 'bird'
+  | 'laser'
+  | 'win'
+  | 'gameover'
+  | 'snake';
+
+let muted = (() => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+
+let musicVol = (() => {
+  try {
+    const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem(MUSIC_VOL_KEY)) : NaN;
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.6;
+  } catch {
+    return 0.6;
+  }
+})();
+
+let sfxVol = (() => {
+  try {
+    const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem(SFX_VOL_KEY)) : NaN;
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.75;
+  } catch {
+    return 0.75;
+  }
+})();
+
+let audioCtx: AudioContext | null = null;
+let musicStarted = false;
+let musicTimer: number | null = null;
+let musicStep = 0;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!audioCtx) {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      audioCtx = new Ctor();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function tone(
+  freq: number,
+  endFreq: number,
+  durationSec: number,
+  type: OscillatorType = 'square',
+  gainVal = 0.08,
+): void {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (endFreq !== freq) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + durationSec);
+  }
+  gain.gain.setValueAtTime(gainVal * sfxVol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + durationSec + 0.01);
+}
+
+const SYNTH_RECIPES: Record<SfxKey, () => void> = {
+  jump: () => tone(260, 540, 0.11, 'square', 0.07),
+  doubleJump: () => {
+    tone(420, 780, 0.12, 'triangle', 0.09);
+  },
+  slide: () => tone(220, 110, 0.09, 'sawtooth', 0.05),
+  sprint: () => tone(330, 660, 0.08, 'sawtooth', 0.05),
+  coin: () => {
+    tone(740, 990, 0.09, 'sine', 0.09);
+  },
+  booster: () => {
+    tone(440, 880, 0.18, 'triangle', 0.09);
+  },
+  rush: () => {
+    tone(300, 920, 0.24, 'sawtooth', 0.08);
+  },
+  stomp: () => tone(190, 95, 0.12, 'square', 0.09),
+  hurt: () => tone(180, 70, 0.2, 'sawtooth', 0.1),
+  checkpoint: () => {
+    tone(520, 780, 0.14, 'triangle', 0.08);
+    setTimeout(() => tone(780, 1040, 0.18, 'triangle', 0.08), 80);
+  },
+  bird: () => {
+    tone(620, 940, 0.14, 'sine', 0.08);
+    setTimeout(() => tone(880, 1180, 0.16, 'sine', 0.08), 90);
+  },
+  laser: () => tone(140, 290, 0.08, 'sawtooth', 0.04),
+  snake: () => tone(130, 240, 0.12, 'sawtooth', 0.06),
+  win: () => {
+    tone(523, 523, 0.1, 'triangle', 0.09);
+    setTimeout(() => tone(659, 659, 0.1, 'triangle', 0.09), 90);
+    setTimeout(() => tone(784, 1046, 0.22, 'triangle', 0.1), 180);
+  },
+  gameover: () => {
+    tone(340, 170, 0.18, 'sawtooth', 0.09);
+    setTimeout(() => tone(220, 90, 0.28, 'sawtooth', 0.09), 160);
+  },
+};
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function getMusicVolume(): number {
+  return musicVol;
+}
+
+export function getSfxVolume(): number {
+  return sfxVol;
+}
+
+export function setMusicVolume(v: number): void {
+  musicVol = Math.max(0, Math.min(1, Math.round(v * 10) / 10));
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(MUSIC_VOL_KEY, String(musicVol));
+  } catch {
+    // ignore
+  }
+}
+
+export function setSfxVolume(v: number): void {
+  sfxVol = Math.max(0, Math.min(1, Math.round(v * 10) / 10));
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(SFX_VOL_KEY, String(sfxVol));
+  } catch {
+    // ignore
+  }
+}
+
+export function setMuted(scene: Phaser.Scene, value: boolean): void {
+  muted = value;
+  scene.sound.mute = muted;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+    }
+  } catch {
+    // ignore storage errors
+  }
+  bus.emit('mute:changed', { muted });
+}
+
+export function toggleMute(scene: Phaser.Scene): boolean {
+  setMuted(scene, !muted);
+  return muted;
+}
+
+export function syncMuteState(scene: Phaser.Scene): void {
+  scene.sound.mute = muted;
+}
+
+export function playSfx(scene: Phaser.Scene, key: SfxKey): void {
+  if (muted) return;
+  if (scene.sound.get(key)) {
+    scene.sound.play(key, { volume: 0.55 * sfxVol });
+    return;
+  }
+  SYNTH_RECIPES[key]?.();
+}
+
+const BASS_NOTES = [110, 110, 130.8, 146.8, 110, 110, 164.8, 146.8];
+
+/** Start subtle cyberpunk chiptune bassline after first user gesture. */
+export function startBackgroundMusic(scene: Phaser.Scene): void {
+  if (musicStarted) return;
+  musicStarted = true;
+
+  if (scene.sound.get('music')) {
+    scene.sound.play('music', { loop: true, volume: 0.3 });
+    return;
+  }
+
+  if (typeof window === 'undefined') return;
+  musicTimer = window.setInterval(() => {
+    if (muted || musicVol <= 0) return;
+    const freq = BASS_NOTES[musicStep % BASS_NOTES.length];
+    musicStep += 1;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.032 * musicVol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }, 260);
+}
+
+export function stopBackgroundMusic(): void {
+  if (musicTimer !== null && typeof window !== 'undefined') {
+    window.clearInterval(musicTimer);
+    musicTimer = null;
+  }
+  musicStarted = false;
+}

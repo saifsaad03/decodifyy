@@ -153,7 +153,14 @@ export class LevelManager {
   }
 
   private spawnObjects(): void {
+    let boosterCount = 0;
+
     for (const spec of this.def.objects ?? []) {
+      if (spec.type === 'booster.energy') {
+        if (boosterCount >= 2) continue;
+        boosterCount += 1;
+      }
+
       const world = {
         ...spec,
         x: tileCenter(spec.x, this.tileSize),

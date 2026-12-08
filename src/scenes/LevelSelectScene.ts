@@ -2,75 +2,279 @@ import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
-import { WORLDS, type World } from '@/levels/worlds';
-import { save } from '@/systems/SaveManager';
+import { WORLDS } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
+import { save } from '@/systems/SaveManager';
+import { Button } from '@/ui/Button';
 import type { LevelDef } from '@/types';
 
-interface Card {
+interface LevelMeta {
+  difficulty: string;
+  diffColor: string;
+  desc: string;
+  icon: string;
+}
+
+const LEVEL_META: Record<string, LevelMeta> = {
+  '1-1': {
+    difficulty: 'EASY',
+    diffColor: '#7ef2d0',
+    desc: 'Enter the Neon Grid. Master movement, jumps, and stomping cyber-bots.',
+    icon: '01',
+  },
+  '1-2': {
+    difficulty: 'EASY-MED',
+    diffColor: '#7ef2d0',
+    desc: 'Watch for suspicious holes, Burrow Snakes, Checkpoints, and your first low tunnel.',
+    icon: '02',
+  },
+  '1-3': {
+    difficulty: 'MEDIUM',
+    diffColor: '#ffe96b',
+    desc: 'Scale high cyber-platforms with Double Jump and slide under security tunnels.',
+    icon: '03',
+  },
+  '1-4': {
+    difficulty: 'MEDIUM',
+    diffColor: '#ffe96b',
+    desc: 'Find the rare Bird Token for a Sky Bonus coin run and dodge Neon Laser Gates.',
+    icon: '04',
+  },
+  '1-5': {
+    difficulty: 'MEDIUM',
+    diffColor: '#ffe96b',
+    desc: 'Navigate Burrow Snake ambushes, broken digital tunnels, and a mid-level Checkpoint.',
+    icon: '05',
+  },
+  '1-6': {
+    difficulty: 'MED-HARD',
+    diffColor: '#ff9f1c',
+    desc: 'Grab Energy Boosters (E) for 5s invincible Energy Rush and Sprint-Slide stretches.',
+    icon: '06',
+  },
+  '1-7': {
+    difficulty: 'HARD',
+    diffColor: '#ff8ba5',
+    desc: 'Brave shifting weather, snowstorms, frozen low tunnels, and rotating barriers.',
+    icon: '07',
+  },
+  '1-8': {
+    difficulty: 'HARD',
+    diffColor: '#ff8ba5',
+    desc: 'Full digital gauntlet: moving platforms, lasers, snakes, bird bonus, and boosters.',
+    icon: '08',
+  },
+  '1-9': {
+    difficulty: 'BOSS',
+    diffColor: '#ff3df0',
+    desc: 'Infiltrate the core and stomp the Glitch Boss 5 times to decode the city!',
+    icon: '★',
+  },
+};
+
+const NODE_POSITIONS: Array<{ x: number; y: number }> = [
+  { x: 100, y: 155 },
+  { x: 200, y: 235 },
+  { x: 300, y: 155 },
+  { x: 400, y: 245 },
+  { x: 500, y: 165 },
+  { x: 600, y: 245 },
+  { x: 700, y: 155 },
+  { x: 790, y: 235 },
+  { x: 870, y: 155 },
+];
+
+interface MapNode {
   level: LevelDef;
-  container: Phaser.GameObjects.Container;
-  frame: Phaser.GameObjects.Rectangle;
-  locked: boolean;
+  circle: Phaser.GameObjects.Arc;
+  ring: Phaser.GameObjects.Arc;
+  unlocked: boolean;
 }
 
 /**
- * Level select. Shows every level in the world, greys out locked ones, and
- * starts the chosen level. Progression is read from the save file.
+ * Cyberpunk World Map Level Selection: 9 connected nodes with environment
+ * preview, difficulty, completion stars, and judge [U] unlock-all button.
  */
 export class LevelSelectScene extends Phaser.Scene {
-  private cards: Card[] = [];
+  private nodes: MapNode[] = [];
   private selected = 0;
+
+  private infoTitle!: Phaser.GameObjects.Text;
+  private infoDiff!: Phaser.GameObjects.Text;
+  private infoDesc!: Phaser.GameObjects.Text;
+  private infoBest!: Phaser.GameObjects.Text;
+  private themeSwatch!: Phaser.GameObjects.Rectangle;
+  private playBtn!: Button;
 
   constructor() {
     super(SCENES.LEVEL_SELECT);
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
+    this.nodes = [];
+    createBackground(this, resolveTheme('cyber'), GAME.WIDTH);
 
     this.add
-      .text(GAME.WIDTH / 2, 64, 'Choose a Level', {
+      .text(32, 34, 'CYBER WORLD MAP', {
         fontFamily: GAME.FONT,
-        fontSize: '42px',
+        fontSize: '30px',
         fontStyle: 'bold',
         color: '#ffffff',
-        stroke: '#1b2430',
-        strokeThickness: 8,
+        stroke: '#090e1f',
+        strokeThickness: 6,
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
 
     this.add
-      .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
-        fontFamily: GAME.FONT,
-        fontSize: '16px',
-        color: '#e6f0ff',
+      .text(32, 62, 'Select a node on the digital grid · Beat a level to unlock the next', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#3be8ff',
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
 
-    let worldIndex = 0;
-    for (const world of WORLDS) {
+    const unlockBtn = this.add
+      .text(GAME.WIDTH - 24, 38, '[U] UNLOCK ALL', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#090e1f',
+        backgroundColor: '#7ef2d0',
+        padding: { x: 10, y: 6 },
+      })
+      .setOrigin(1, 0.5)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => {
+        save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
+        this.scene.restart();
+      });
+    unlockBtn.on('pointerover', () => unlockBtn.setAlpha(0.85));
+    unlockBtn.on('pointerout', () => unlockBtn.setAlpha(1));
+
+    const levels = WORLDS.flatMap((w) => w.levels);
+
+    // Draw connecting cyber-circuit lines between nodes
+    const lines = this.add.graphics();
+    for (let i = 0; i < levels.length - 1; i++) {
+      const a = NODE_POSITIONS[i];
+      const b = NODE_POSITIONS[i + 1];
+      if (!a || !b) continue;
+      const nextUnlocked = save.isUnlocked(levels[i + 1].id);
+      lines.lineStyle(3, nextUnlocked ? 0x3be8ff : 0x263459, nextUnlocked ? 0.85 : 0.6);
+      lines.beginPath();
+      lines.moveTo(a.x, a.y);
+      lines.lineTo(b.x, b.y);
+      lines.strokePath();
+    }
+
+    // Create interactive map nodes
+    levels.forEach((level, idx) => {
+      const pos = NODE_POSITIONS[idx] ?? { x: 100 + idx * 90, y: 200 };
+      const unlocked = save.isUnlocked(level.id);
+      const best = save.bestFor(level.id);
+      const theme = resolveTheme(level.theme);
+
+      const ring = this.add.circle(pos.x, pos.y, 30, 0x3be8ff, 0).setStrokeStyle(3, 0xffe96b, 0);
+      const circle = this.add
+        .circle(pos.x, pos.y, 23, unlocked ? theme.sky : 0x12182b, 0.96)
+        .setStrokeStyle(3, unlocked ? 0x3be8ff : 0x475569, 1)
+        .setInteractive({ useHandCursor: true });
+
+      const meta = LEVEL_META[level.id];
       this.add
-        .text(GAME.WIDTH / 2, 168 + worldIndex * 210, world.name, {
+        .text(pos.x, pos.y, unlocked ? (meta?.icon ?? level.id) : '🔒', {
           fontFamily: GAME.MONO,
-          fontSize: '14px',
-          color: '#ffe9a8',
+          fontSize: unlocked ? '15px' : '16px',
+          fontStyle: 'bold',
+          color: unlocked ? '#ffffff' : '#64748b',
         })
         .setOrigin(0.5);
 
-      world.levels.forEach((level, localIndex) => {
-        this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
+      this.add
+        .text(pos.x, pos.y + 34, level.id, {
+          fontFamily: GAME.MONO,
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: unlocked ? '#dbe7ff' : '#64748b',
+        })
+        .setOrigin(0.5);
+
+      if (best) {
+        this.add
+          .text(pos.x + 18, pos.y - 20, '★', {
+            fontFamily: GAME.FONT,
+            fontSize: '16px',
+            color: '#ffe96b',
+          })
+          .setOrigin(0.5);
+      }
+
+      circle.on('pointerdown', () => {
+        if (this.selected === idx) this.startSelected();
+        else this.select(idx);
       });
-      worldIndex += 1;
-    }
+
+      this.nodes.push({ level, circle, ring, unlocked });
+    });
+
+    // Bottom Inspector Panel
+    const inspector = this.add
+      .rectangle(GAME.WIDTH / 2, 412, 880, 146, 0x0b1024, 0.92)
+      .setOrigin(0.5);
+    inspector.setStrokeStyle(2, 0x3be8ff, 0.65);
+
+    this.themeSwatch = this.add
+      .rectangle(88, 412, 64, 96, 0x0b0d1f, 1)
+      .setStrokeStyle(2, 0xff3df0, 0.75);
+
+    this.infoTitle = this.add
+      .text(140, 362, '', {
+        fontFamily: GAME.FONT,
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+      })
+      .setOrigin(0, 0);
+
+    this.infoDiff = this.add
+      .text(140, 394, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#7ef2d0',
+      })
+      .setOrigin(0, 0);
+
+    this.infoDesc = this.add
+      .text(140, 416, '', {
+        fontFamily: GAME.FONT,
+        fontSize: '14px',
+        color: '#dbe7ff',
+        wordWrap: { width: 520 },
+      })
+      .setOrigin(0, 0);
+
+    this.infoBest = this.add
+      .text(140, 456, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#9fb4cc',
+      })
+      .setOrigin(0, 0);
+
+    this.playBtn = new Button(this, 800, 412, 'PLAY NODE', {
+      width: 170,
+      height: 46,
+      primary: true,
+      onClick: () => this.startSelected(),
+    });
 
     this.add
       .text(
         GAME.WIDTH / 2,
-        GAME.HEIGHT - 34,
-        '← →  select        ENTER  play        1-9  quick play        U  unlock all        ESC  back',
-        { fontFamily: GAME.MONO, fontSize: '13px', color: '#dbe7ff' },
+        GAME.HEIGHT - 20,
+        '← →  select node      ENTER  launch      1-9  quick play      U  unlock all      ESC  back',
+        { fontFamily: GAME.MONO, fontSize: '12px', color: '#dbe7ff' },
       )
       .setOrigin(0.5);
 
@@ -81,7 +285,7 @@ export class LevelSelectScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
     this.input.keyboard?.on('keydown-U', () => {
-      save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
+      save.unlockAll(levels.map((l) => l.id));
       this.scene.restart();
     });
     this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
@@ -89,99 +293,53 @@ export class LevelSelectScene extends Phaser.Scene {
       const match = /^Digit([1-9])$/.exec(event.code);
       if (!match) return;
       const index = Number(match[1]) - 1;
-      if (index < this.cards.length) {
+      if (index < this.nodes.length) {
         this.select(index);
         this.startSelected();
       }
     });
   }
 
-  private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
-    const unlocked = save.isUnlocked(level.id);
-    const width = 230;
-    const height = 168;
-    const gap = 34;
-    const total = world.levels.length * width + (world.levels.length - 1) * gap;
-    const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
-
-    const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);
-    frame.setStrokeStyle(2, 0xffffff, 0.2);
-
-    const number = this.add
-      .text(0, -height / 2 + 8, level.id, {
-        fontFamily: GAME.MONO,
-        fontSize: '13px',
-        color: '#9fb4cc',
-      })
-      .setOrigin(0.5, 0);
-
-    const name = this.add
-      .text(0, -22, level.name, {
-        fontFamily: GAME.FONT,
-        fontSize: '22px',
-        color: unlocked ? '#ffffff' : '#7d8ea6',
-        align: 'center',
-        wordWrap: { width: width - 30 },
-      })
-      .setOrigin(0.5);
-
-    const best = save.bestFor(level.id);
-    const stats = this.add
-      .text(0, 34, best ? `best  ${best.coins} coins  ·  ${best.score} pts` : 'not played yet', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
-        color: '#b9c9dd',
-        align: 'center',
-      })
-      .setOrigin(0.5);
-
-    const badge = this.add
-      .text(0, height / 2 - 26, unlocked ? 'PLAY' : 'LOCKED', {
-        fontFamily: GAME.FONT,
-        fontSize: '14px',
-        fontStyle: 'bold',
-        color: unlocked ? '#7ef2d0' : '#c98a8a',
-      })
-      .setOrigin(0.5);
-
-    const container = this.add.container(x, y, [frame, number, name, stats, badge]);
-    container.setSize(width, height);
-    container.setInteractive({ useHandCursor: true });
-
-    const cardIndex = this.cards.length;
-    container.on('pointerover', () => this.select(cardIndex));
-    container.on('pointerdown', () => {
-      this.select(cardIndex);
-      this.startSelected();
-    });
-
-    this.cards.push({ level, container, frame, locked: !unlocked });
+  private move(delta: number): void {
+    const count = this.nodes.length;
+    if (count === 0) return;
+    this.select((this.selected + delta + count) % count);
   }
 
   private select(index: number): void {
-    if (this.cards.length === 0) return;
-    this.selected = (index + this.cards.length) % this.cards.length;
-    this.cards.forEach((card, i) => {
-      const active = i === this.selected;
-      card.frame.setStrokeStyle(active ? 3 : 2, active ? 0xffd166 : 0xffffff, active ? 0.95 : 0.2);
-      card.frame.setFillStyle(active ? 0x1f2d40 : 0x16202e, 0.94);
+    this.selected = index;
+    this.nodes.forEach((node, i) => {
+      const isSel = i === index;
+      node.ring.setStrokeStyle(3, 0xffe96b, isSel ? 1 : 0);
+      node.circle.setScale(isSel ? 1.15 : 1);
     });
-  }
 
-  private move(delta: number): void {
-    this.select(this.selected + delta);
+    const node = this.nodes[index];
+    if (!node) return;
+    const lvl = node.level;
+    const meta = LEVEL_META[lvl.id];
+    const theme = resolveTheme(lvl.theme);
+    const best = save.bestFor(lvl.id);
+
+    this.themeSwatch.setFillStyle(theme.sky, 1);
+    this.themeSwatch.setStrokeStyle(2, theme.accent, 1);
+    this.infoTitle.setText(`${lvl.id} · ${lvl.name}`);
+    this.infoDiff
+      .setText(
+        `${meta?.difficulty ?? 'NORMAL'}   ·   THEME: ${(lvl.theme ?? 'cyber').toUpperCase()}   ·   ${node.unlocked ? 'UNLOCKED' : 'LOCKED'}`,
+      )
+      .setColor(node.unlocked ? (meta?.diffColor ?? '#7ef2d0') : '#ff8ba5');
+    this.infoDesc.setText(meta?.desc ?? '');
+    this.infoBest.setText(
+      best ? `BEST: ${best.coins} coins · ${best.score} pts` : 'NOT COMPLETED YET',
+    );
+    this.playBtn.setAlpha(node.unlocked ? 1 : 0.45);
   }
 
   private startSelected(): void {
-    const card = this.cards[this.selected];
-    if (!card) return;
-
-    if (card.locked) {
-      this.cameras.main.shake(120, 0.004);
-      return;
-    }
-
-    gameState.startRun(card.level.id);
-    this.scene.start(SCENES.GAME, { levelId: card.level.id });
+    const node = this.nodes[this.selected];
+    if (!node || !node.unlocked) return;
+    gameState.startRun(node.level.id);
+    this.scene.start(SCENES.GAME, { levelId: node.level.id });
   }
 }

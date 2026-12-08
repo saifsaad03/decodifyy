@@ -25,6 +25,12 @@ export const TUNING = {
   airAccel: 1700,
   /** Top running speed, px/s. */
   maxRun: 265,
+  /** Double-tap window for Auto Sprint, ms. */
+  doubleTapMs: 260,
+  /** Speed multiplier during Auto Sprint. */
+  sprintMultiplier: 1.42,
+  /** Speed multiplier during Energy Rush. */
+  rushMultiplier: 1.7,
 
   /** Instant upward speed applied on jump, px/s. Height ≈ v² / (2·gravity). */
   jumpVelocity: 650,
@@ -67,6 +73,9 @@ export const TUNING_META: Record<TuningKey, TuningMeta> = {
   runDecel: { label: 'run decel', step: 100, min: 200, max: 6000 },
   airAccel: { label: 'air accel', step: 100, min: 200, max: 6000 },
   maxRun: { label: 'max run speed', step: 10, min: 60, max: 600 },
+  doubleTapMs: { label: 'double-tap ms', step: 20, min: 120, max: 500 },
+  sprintMultiplier: { label: 'sprint mult', step: 0.05, min: 1.1, max: 2.2 },
+  rushMultiplier: { label: 'rush mult', step: 0.05, min: 1.2, max: 2.5 },
   jumpVelocity: {
     label: 'jump velocity',
     step: 10,

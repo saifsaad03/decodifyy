@@ -26,11 +26,21 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  booster: 'booster',
+  birdToken: 'bird-token',
+  bird: 'bird',
+  checkpoint: 'checkpoint',
+  snakeHole: 'snake-hole',
+  snake: 'snake',
+  laserGate: 'laser-gate',
+  tunnelBlock: 'tunnel-block',
+  barrier: 'barrier',
+  boss: 'boss',
 } as const;
 
-/** The hero sheet is 8 frames of 32×32, laid out left to right. */
+/** The hero sheet is 16 frames of 32×32, laid out left to right. */
 export const HERO_FRAME_SIZE = 32;
-export const HERO_FRAME_COUNT = 8;
+export const HERO_FRAME_COUNT = 16;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -70,24 +80,28 @@ function circle(ctx: Ctx, x: number, y: number, r: number): void {
 /* ------------------------------------------------------------------ tiles */
 
 function drawDirt(ctx: Ctx): void {
-  ctx.fillStyle = '#7a5230';
+  ctx.fillStyle = '#141b33';
   ctx.fillRect(0, 0, 32, 32);
 
-  // subtle banding so large ground masses do not look flat
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.10)';
-  ctx.fillRect(0, 22, 32, 10);
+  // Circuit-board lines
+  ctx.strokeStyle = 'rgba(59, 232, 255, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(4, 10);
+  ctx.lineTo(14, 10);
+  ctx.lineTo(18, 16);
+  ctx.lineTo(28, 16);
+  ctx.moveTo(10, 24);
+  ctx.lineTo(24, 24);
+  ctx.stroke();
 
   const rand = seededRandom(7);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
-  for (let i = 0; i < 9; i++) {
-    ctx.fillRect(Math.floor(rand() * 28), 10 + Math.floor(rand() * 20), 3, 2);
-  }
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-  for (let i = 0; i < 5; i++) {
-    ctx.fillRect(Math.floor(rand() * 28), 4 + Math.floor(rand() * 16), 2, 2);
+  ctx.fillStyle = 'rgba(255, 61, 240, 0.18)';
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(4 + Math.floor(rand() * 22), 6 + Math.floor(rand() * 20), 3, 3);
   }
 
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.strokeStyle = 'rgba(59, 232, 255, 0.25)';
   ctx.lineWidth = 1;
   ctx.strokeRect(0.5, 0.5, 31, 31);
 }
@@ -95,34 +109,30 @@ function drawDirt(ctx: Ctx): void {
 function drawGrassTop(ctx: Ctx): void {
   drawDirt(ctx);
 
-  ctx.fillStyle = '#4fae56';
-  ctx.fillRect(0, 0, 32, 9);
-  ctx.fillStyle = '#6fd272';
+  // Glowing neon cyber-rail top
+  ctx.fillStyle = '#1f2d56';
+  ctx.fillRect(0, 0, 32, 8);
+  ctx.fillStyle = '#3be8ff';
   ctx.fillRect(0, 0, 32, 4);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-  ctx.fillRect(0, 9, 32, 2);
+  ctx.fillStyle = '#a8f7ff';
+  ctx.fillRect(0, 0, 32, 1.5);
 
-  // little blades poking down into the dirt
-  ctx.fillStyle = '#4fae56';
+  // Neon data nodes
+  ctx.fillStyle = '#ff3df0';
   for (let i = 0; i < 4; i++) {
-    const x = 3 + i * 8;
-    ctx.fillRect(x, 9, 3, 3);
-    ctx.fillRect(x + 1, 12, 1, 2);
+    ctx.fillRect(4 + i * 8, 5, 3, 2);
   }
 }
 
 function drawOneway(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
-  ctx.fillStyle = '#c98a4b';
+  ctx.fillStyle = '#1b264a';
   ctx.fillRect(0, 6, 32, 8);
-  ctx.fillStyle = '#e8ab63';
+  ctx.fillStyle = '#ff3df0';
   ctx.fillRect(0, 6, 32, 3);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  ctx.fillRect(0, 12, 32, 2);
-  // a hint of support so the platform reads as solid
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-  ctx.fillRect(6, 14, 3, 4);
-  ctx.fillRect(23, 14, 3, 4);
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(4, 10, 8, 2);
+  ctx.fillRect(20, 10, 8, 2);
 }
 
 function drawSpike(ctx: Ctx): void {
@@ -212,30 +222,25 @@ function drawCoin(ctx: Ctx): void {
 
 function drawGoal(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 96);
-  // pole
-  ctx.fillStyle = '#b9c2cc';
+  // Holographic cyber-portal pole
+  ctx.fillStyle = '#253152';
   ctx.fillRect(13, 6, 6, 90);
-  ctx.fillStyle = '#e8eef4';
-  ctx.fillRect(13, 6, 2, 90);
-  // ball on top
-  circle(ctx, 16, 6, 4);
-  ctx.fillStyle = '#ffd166';
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(14, 6, 3, 90);
+  // Glowing orb
+  circle(ctx, 16, 6, 5);
+  ctx.fillStyle = '#ffe96b';
   ctx.fill();
-  // flag
-  ctx.fillStyle = '#ef476f';
+  // Neon cyber-flag
+  ctx.fillStyle = '#ff3df0';
   ctx.beginPath();
   ctx.moveTo(19, 10);
   ctx.lineTo(31, 18);
-  ctx.lineTo(19, 26);
+  ctx.lineTo(19, 28);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#ff8ba5';
-  ctx.beginPath();
-  ctx.moveTo(19, 10);
-  ctx.lineTo(26, 14);
-  ctx.lineTo(19, 18);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(20, 16, 6, 4);
 }
 
 function drawNpc(ctx: Ctx): void {
@@ -311,11 +316,13 @@ function drawWalker(ctx: Ctx): void {
 }
 
 function drawHero(ctx: Ctx): void {
-  const ink = '#241a12';
-  const body = '#f7a83c';
-  const bodyDark = '#d9842a';
-  const scarf = '#ef476f';
-  const shoe = '#2c2f3a';
+  const ink = '#0d1117';
+  const suit = '#3ef08b'; // bright neon cyber-lime hoodie!
+  const suitLight = '#8dffbe';
+  const visor = '#101524';
+  const neonCyan = '#3be8ff';
+  const neonPink = '#ff3df0';
+  const shoe = '#ff3df0';
 
   const drawFrame = (index: number) => {
     const ox = index * HERO_FRAME_SIZE;
@@ -323,108 +330,390 @@ function drawHero(ctx: Ctx): void {
     ctx.clearRect(ox, 0, 32, 32);
 
     const isRun = index >= 1 && index <= 4;
-    const phase = isRun ? index - 1 : 0;
-    const bob = isRun && phase % 2 === 1 ? 1 : 0;
+    const isSprint = index === 8 || index === 9;
+    const isDoubleJump = index === 10;
+    const isCrouch = index === 11;
+    const isSlide = index === 12 || index === 13;
+    const isRush = index === 14;
+    const isDeath = index === 15;
     const hurt = index === 7;
+
+    if (isSlide) {
+      // Low horizontal cyber-slide: height ~13px at bottom (y=17..30)
+      const spark = index === 12 ? 0 : 2;
+      // Neon speed trail
+      ctx.fillStyle = 'rgba(59, 232, 255, 0.35)';
+      ctx.fillRect(ox + 1, 22, 8, 4);
+      // Horizontal body
+      ctx.fillStyle = isRush ? '#ffd166' : suit;
+      rounded(ctx, ox + 5, 19, 19, 9, 4);
+      ctx.fill();
+      // Visor head in front
+      ctx.fillStyle = visor;
+      rounded(ctx, ox + 17, 17, 11, 8, 3);
+      ctx.fill();
+      ctx.fillStyle = neonCyan;
+      circle(ctx, ox + 24, 21, 2.2);
+      ctx.fill();
+      // Boots forward
+      ctx.fillStyle = shoe;
+      rounded(ctx, ox + 22, 26, 7, 4, 2);
+      ctx.fill();
+      // Sparks behind
+      ctx.fillStyle = neonPink;
+      ctx.fillRect(ox + 2 + spark, 27, 4, 2);
+      ctx.fillRect(ox + 6 - spark, 25, 3, 2);
+      ctx.restore();
+      return;
+    }
+
+    if (isCrouch) {
+      // Squashed crouch idle (y=16..30)
+      ctx.fillStyle = shoe;
+      rounded(ctx, ox + 8, 26, 7, 4, 2);
+      ctx.fill();
+      rounded(ctx, ox + 17, 26, 7, 4, 2);
+      ctx.fill();
+      ctx.fillStyle = suit;
+      rounded(ctx, ox + 7, 16, 18, 12, 5);
+      ctx.fill();
+      ctx.fillStyle = visor;
+      rounded(ctx, ox + 10, 18, 14, 7, 3);
+      ctx.fill();
+      ctx.fillStyle = neonCyan;
+      circle(ctx, ox + 15, 21, 2.1);
+      ctx.fill();
+      circle(ctx, ox + 21, 21, 1.5);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    const phase = isRun ? index - 1 : isSprint ? index - 8 : 0;
+    const bob = (isRun || isSprint) && phase % 2 === 1 ? 1 : 0;
+    const lean = isSprint || isRush ? 2 : 0;
 
     let footA = 26;
     let footB = 26;
     let offA = -6;
     let offB = 2;
 
-    if (isRun) {
-      const swing = [0, 2, 0, -2][phase] ?? 0;
-      const lift = [0, 1, 0, 1][phase] ?? 0;
+    if (isRun || isSprint) {
+      const swing = isSprint ? [-4, 4][phase] ?? 0 : [0, 2, 0, -2][phase] ?? 0;
+      const lift = isSprint ? [1, 2][phase] ?? 0 : [0, 1, 0, 1][phase] ?? 0;
       offA = -6 + swing;
       offB = 2 - swing;
       footA = 26 - lift;
       footB = 26 - (1 - lift);
-    } else if (index === 5) {
-      // jump: feet tucked
+    } else if (index === 5 || isDoubleJump) {
       footA = 24;
       footB = 24;
       offA = -5;
       offB = 1;
-    } else if (index === 6) {
-      // fall: feet spread
-      offA = -8;
-      offB = 4;
-    } else if (hurt) {
-      footA = 25;
-      footB = 25;
+    } else if (index === 6 || hurt || isDeath) {
       offA = -8;
       offB = 4;
     }
 
-    // shoes
+    // Double jump jet flame
+    if (isDoubleJump) {
+      ctx.fillStyle = neonPink;
+      ctx.fillRect(ox + 12, 26, 8, 5);
+      ctx.fillStyle = '#ffe96b';
+      ctx.fillRect(ox + 14, 27, 4, 4);
+    }
+
+    // Energy rush aura
+    if (isRush) {
+      ctx.fillStyle = 'rgba(255, 209, 102, 0.35)';
+      circle(ctx, ox + 16, 17, 13);
+      ctx.fill();
+    }
+
+    // Boots
     ctx.fillStyle = shoe;
     rounded(ctx, ox + 16 + offA, footA, 6, 4, 2);
     ctx.fill();
     rounded(ctx, ox + 16 + offB, footB, 6, 4, 2);
     ctx.fill();
 
-    // body
-    ctx.fillStyle = body;
-    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
-    ctx.fill();
-    ctx.fillStyle = bodyDark;
-    rounded(ctx, ox + 8, 21 + bob, 16, 6, 5);
-    ctx.fill();
-
-    // scarf
-    ctx.fillStyle = scarf;
-    rounded(ctx, ox + 8, 16 + bob, 16, 4, 2);
-    ctx.fill();
-    ctx.fillRect(ox + 21, 18 + bob, 5, 3);
-
-    // eyes
-    ctx.fillStyle = '#ffffff';
-    circle(ctx, ox + 13, 12.5 + bob, 2.9);
-    ctx.fill();
-    circle(ctx, ox + 20, 12.5 + bob, 2.9);
+    // Antenna
+    ctx.strokeStyle = neonCyan;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ox + 14 + lean, 7 + bob);
+    ctx.lineTo(ox + 12, 2 + bob);
+    ctx.stroke();
+    circle(ctx, ox + 12, 2 + bob, 2);
+    ctx.fillStyle = isRush ? '#ffe96b' : neonPink;
     ctx.fill();
 
-    if (hurt) {
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.4;
-      [13, 20].forEach((x) => {
+    // Oversized quirky head + compact torso
+    ctx.fillStyle = isRush ? '#ff9f1c' : suit;
+    rounded(ctx, ox + 7 + lean, 7 + bob, 18, 20, 7);
+    ctx.fill();
+    ctx.fillStyle = isRush ? '#ffd166' : suitLight;
+    rounded(ctx, ox + 9 + lean, 8 + bob, 14, 8, 5);
+    ctx.fill();
+
+    // Cyber scarf
+    ctx.fillStyle = neonPink;
+    rounded(ctx, ox + 7 + lean, 17 + bob, 17, 4, 2);
+    ctx.fill();
+    ctx.fillRect(ox + (isSprint || isRush ? 1 : 2), 18 + bob, isSprint || isRush ? 8 : 5, 3);
+
+    // Visor
+    ctx.fillStyle = visor;
+    rounded(ctx, ox + 10 + lean, 10 + bob, 15, 7, 3);
+    ctx.fill();
+
+    // Goofy asymmetrical cyber eyes
+    if (hurt || isDeath) {
+      ctx.strokeStyle = neonPink;
+      ctx.lineWidth = 1.5;
+      [14, 21].forEach((x) => {
         ctx.beginPath();
-        ctx.moveTo(ox + x - 1.6, 11 + bob);
-        ctx.lineTo(ox + x + 1.6, 14.2 + bob);
-        ctx.moveTo(ox + x + 1.6, 11 + bob);
-        ctx.lineTo(ox + x - 1.6, 14.2 + bob);
+        ctx.moveTo(ox + x - 1.5, 11.5 + bob);
+        ctx.lineTo(ox + x + 1.5, 14.5 + bob);
+        ctx.moveTo(ox + x + 1.5, 11.5 + bob);
+        ctx.lineTo(ox + x - 1.5, 14.5 + bob);
         ctx.stroke();
       });
     } else {
-      ctx.fillStyle = ink;
-      circle(ctx, ox + 14, 13.2 + bob, 1.3);
+      ctx.fillStyle = isRush ? '#ffe96b' : neonCyan;
+      circle(ctx, ox + 14 + lean, 13.5 + bob, 2.5); // big left eye
       ctx.fill();
-      circle(ctx, ox + 21, 13.2 + bob, 1.3);
+      circle(ctx, ox + 21 + lean, 13.5 + bob, 1.7); // quirky smaller right eye
       ctx.fill();
-    }
-
-    // arms
-    ctx.fillStyle = body;
-    if (index === 5) {
-      rounded(ctx, ox + 5, 10 + bob, 4, 8, 2);
-      ctx.fill();
-    } else {
-      rounded(ctx, ox + 5, 15 + bob, 4, 7, 2);
-      ctx.fill();
-      rounded(ctx, ox + 23, 15 + bob, 4, 7, 2);
+      ctx.fillStyle = '#ffffff';
+      circle(ctx, ox + 14.5 + lean, 12.8 + bob, 0.8);
       ctx.fill();
     }
 
-    // outline
-    ctx.strokeStyle = 'rgba(36, 26, 18, 0.55)';
+    // Outline
+    ctx.strokeStyle = ink;
     ctx.lineWidth = 1;
-    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
+    rounded(ctx, ox + 7 + lean, 7 + bob, 18, 20, 7);
     ctx.stroke();
 
     ctx.restore();
   };
 
   for (let i = 0; i < HERO_FRAME_COUNT; i++) drawFrame(i);
+}
+
+function drawBooster(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+  // Glow
+  ctx.fillStyle = 'rgba(59, 232, 255, 0.25)';
+  circle(ctx, 14, 14, 13);
+  ctx.fill();
+  // Capsule
+  ctx.fillStyle = '#192647';
+  rounded(ctx, 7, 4, 14, 20, 4);
+  ctx.fill();
+  ctx.fillStyle = '#3be8ff';
+  rounded(ctx, 9, 7, 10, 14, 2);
+  ctx.fill();
+  // Cap
+  ctx.fillStyle = '#ff3df0';
+  ctx.fillRect(10, 2, 8, 3);
+  // Lightning bolt
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(15, 8);
+  ctx.lineTo(11, 14);
+  ctx.lineTo(14, 14);
+  ctx.lineTo(13, 20);
+  ctx.lineTo(17, 13);
+  ctx.lineTo(14, 13);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawBirdToken(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+  ctx.fillStyle = 'rgba(255, 209, 102, 0.3)';
+  circle(ctx, 14, 14, 13);
+  ctx.fill();
+  ctx.fillStyle = '#ff9f1c';
+  circle(ctx, 14, 14, 10);
+  ctx.fill();
+  ctx.fillStyle = '#ffe96b';
+  circle(ctx, 14, 14, 7);
+  ctx.fill();
+  // Wing silhouette
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(8, 15);
+  ctx.quadraticCurveTo(14, 7, 20, 13);
+  ctx.quadraticCurveTo(14, 17, 8, 15);
+  ctx.fill();
+}
+
+function drawBird(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 80, 32);
+  const drawFrame = (ox: number, wingUp: boolean) => {
+    // Body
+    ctx.fillStyle = '#3be8ff';
+    rounded(ctx, ox + 8, 10, 22, 14, 7);
+    ctx.fill();
+    // Belly
+    ctx.fillStyle = '#ffe96b';
+    rounded(ctx, ox + 12, 16, 14, 7, 4);
+    ctx.fill();
+    // Beak
+    ctx.fillStyle = '#ff9f1c';
+    ctx.beginPath();
+    ctx.moveTo(ox + 29, 14);
+    ctx.lineTo(ox + 37, 17);
+    ctx.lineTo(ox + 29, 20);
+    ctx.closePath();
+    ctx.fill();
+    // Goofy big eye
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 25, 14, 3.5);
+    ctx.fill();
+    ctx.fillStyle = '#101524';
+    circle(ctx, ox + 26, 14, 1.5);
+    ctx.fill();
+    // Wing
+    ctx.fillStyle = '#ff3df0';
+    if (wingUp) {
+      rounded(ctx, ox + 11, 3, 12, 9, 4);
+    } else {
+      rounded(ctx, ox + 11, 17, 12, 9, 4);
+    }
+    ctx.fill();
+  };
+  drawFrame(0, true);
+  drawFrame(40, false);
+}
+
+function drawCheckpoint(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 48);
+  const drawFrame = (ox: number, active: boolean) => {
+    // Base pad
+    ctx.fillStyle = '#253152';
+    rounded(ctx, ox + 4, 40, 24, 7, 3);
+    ctx.fill();
+    // Pole
+    ctx.fillStyle = '#8fa4d8';
+    ctx.fillRect(ox + 14, 8, 4, 33);
+    // Hologram flag
+    ctx.fillStyle = active ? '#3be8ff' : '#ff3df0';
+    rounded(ctx, ox + 18, 10, 12, 12, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 16, 8, 3);
+    ctx.fill();
+  };
+  drawFrame(0, false);
+  drawFrame(32, true);
+}
+
+function drawSnakeHole(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 16);
+  ctx.fillStyle = '#090c18';
+  ctx.beginPath();
+  ctx.ellipse(16, 10, 14, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ff3df0';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function drawSnake(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+  const drawFrame = (ox: number, bite: boolean) => {
+    ctx.fillStyle = '#3ef08b';
+    rounded(ctx, ox + 8, bite ? 4 : 10, 16, bite ? 26 : 20, 7);
+    ctx.fill();
+    // Cyber stripes
+    ctx.fillStyle = '#156b3d';
+    ctx.fillRect(ox + 10, bite ? 14 : 18, 12, 3);
+    ctx.fillRect(ox + 10, bite ? 21 : 24, 12, 3);
+    // Angry eyes
+    ctx.fillStyle = '#ff3df0';
+    circle(ctx, ox + 12, bite ? 9 : 15, 2.2);
+    ctx.fill();
+    circle(ctx, ox + 20, bite ? 9 : 15, 2.2);
+    ctx.fill();
+    // Fangs when biting
+    if (bite) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(ox + 12, 14, 2, 4);
+      ctx.fillRect(ox + 18, 14, 2, 4);
+    }
+  };
+  drawFrame(0, false);
+  drawFrame(32, true);
+}
+
+function drawLaserGate(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Emitter posts
+  ctx.fillStyle = '#2a3559';
+  ctx.fillRect(0, 0, 5, 32);
+  ctx.fillRect(27, 0, 5, 32);
+  // Laser beam
+  ctx.fillStyle = '#ff2a6d';
+  ctx.fillRect(5, 11, 22, 10);
+  ctx.fillStyle = '#ffd1e0';
+  ctx.fillRect(5, 14, 22, 4);
+}
+
+function drawTunnelBlock(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#1e2745';
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.fillStyle = '#2d3b69';
+  ctx.fillRect(2, 2, 28, 14);
+  // Neon caution stripe at bottom
+  ctx.fillStyle = '#ff3df0';
+  ctx.fillRect(0, 27, 32, 5);
+  ctx.fillStyle = '#101524';
+  for (let x = 0; x < 32; x += 8) {
+    ctx.fillRect(x, 27, 4, 5);
+  }
+}
+
+function drawBarrier(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#33426e';
+  rounded(ctx, 2, 2, 28, 28, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#3be8ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(4, 4, 24, 24);
+  ctx.fillStyle = '#ff9f1c';
+  circle(ctx, 16, 16, 5);
+  ctx.fill();
+}
+
+function drawBoss(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 96, 48);
+  const drawFrame = (ox: number, pulse: boolean) => {
+    // Glitchy cyber boss
+    ctx.fillStyle = pulse ? '#ff2a6d' : '#7b2cbf';
+    rounded(ctx, ox + 4, 6, 40, 38, 10);
+    ctx.fill();
+    ctx.fillStyle = '#101524';
+    rounded(ctx, ox + 10, 14, 28, 14, 4);
+    ctx.fill();
+    // Glowing eyes
+    ctx.fillStyle = '#3be8ff';
+    circle(ctx, ox + 17, 21, 3.5);
+    ctx.fill();
+    circle(ctx, ox + 31, 21, 3.5);
+    ctx.fill();
+    // Crown/horns
+    ctx.fillStyle = '#ffe96b';
+    ctx.fillRect(ox + 12, 2, 5, 6);
+    ctx.fillRect(ox + 31, 2, 5, 6);
+  };
+  drawFrame(0, false);
+  drawFrame(48, true);
 }
 
 /* ------------------------------------------------------------------- entry */
@@ -445,20 +734,39 @@ export function createGameTextures(scene: Phaser.Scene): void {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
   });
+  makeCanvas(scene, TEX.booster, 28, 28, drawBooster);
+  makeCanvas(scene, TEX.birdToken, 28, 28, drawBirdToken);
+  makeCanvas(scene, TEX.bird, 80, 32, drawBird);
+  makeCanvas(scene, TEX.checkpoint, 64, 48, drawCheckpoint);
+  makeCanvas(scene, TEX.snakeHole, 32, 16, drawSnakeHole);
+  makeCanvas(scene, TEX.snake, 64, 32, drawSnake);
+  makeCanvas(scene, TEX.laserGate, 32, 32, drawLaserGate);
+  makeCanvas(scene, TEX.tunnelBlock, 32, 32, drawTunnelBlock);
+  makeCanvas(scene, TEX.barrier, 32, 32, drawBarrier);
+  makeCanvas(scene, TEX.boss, 96, 48, drawBoss);
 
-  // Hero and walker are strips, so we slice them into frames manually.
+  // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {
     drawHero(ctx);
   });
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
-
   addStripFrames(scene, TEX.walker, 2, 32);
+  addStripFrames(scene, TEX.bird, 2, 40, 32);
+  addStripFrames(scene, TEX.checkpoint, 2, 32, 48);
+  addStripFrames(scene, TEX.snake, 2, 32, 32);
+  addStripFrames(scene, TEX.boss, 2, 48, 48);
 }
 
-function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {
+function addStripFrames(
+  scene: Phaser.Scene,
+  key: string,
+  count: number,
+  width: number,
+  height = width,
+): void {
   const texture = scene.textures.get(key);
   if (texture.frameTotal > 1) return;
   for (let i = 0; i < count; i++) {
-    texture.add(i, 0, i * size, 0, size, size);
+    texture.add(i, 0, i * width, 0, width, height);
   }
 }

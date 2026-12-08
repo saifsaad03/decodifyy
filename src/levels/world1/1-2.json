@@ -214,6 +214,31 @@
       "speed": 90
     },
     {
+      "type": "hole.empty",
+      "x": 11,
+      "y": 14
+    },
+    {
+      "type": "enemy.snake",
+      "x": 30,
+      "y": 14
+    },
+    {
+      "type": "checkpoint",
+      "x": 42,
+      "y": 14
+    },
+    {
+      "type": "obstacle.tunnel",
+      "x": 54,
+      "y": 14
+    },
+    {
+      "type": "obstacle.tunnel",
+      "x": 55,
+      "y": 14
+    },
+    {
       "type": "goal",
       "x": 69,
       "y": 14

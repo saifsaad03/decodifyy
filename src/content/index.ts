@@ -1,23 +1,18 @@
 import { registerEntity } from '@/core/Registry';
+import { BirdToken } from '@/entities/BirdToken';
+import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
+import { EmptyHole } from '@/entities/EmptyHole';
+import { EnergyBooster } from '@/entities/EnergyBooster';
 import { Goal } from '@/entities/Goal';
+import { LaserGate } from '@/entities/LaserGate';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
+import { RotatingBarrier } from '@/entities/RotatingBarrier';
+import { TunnelBlock } from '@/entities/TunnelBlock';
+import { BossGlitch } from '@/entities/enemies/BossGlitch';
+import { BurrowSnake } from '@/entities/enemies/BurrowSnake';
 import { Walker } from '@/entities/enemies/Walker';
-
-/**
- * ┌──────────────────────────────────────────────────────────────────┐
- * │  YOUR GAME LIVES HERE                                            │
- * └──────────────────────────────────────────────────────────────────┘
- *
- * Every object in a level JSON is created by a factory registered below.
- * `"type": "coin"` in JSON -> the coin factory -> `new Coin(...)`.
- *
- * The built-ins are registered first. Add your own in the PARTICIPANT ZONE.
- *
- * The factory receives pixel coordinates (the level loader has already
- * converted the tile position for you).
- */
 
 /* ------------------------------------------------------------ built-ins */
 
@@ -39,47 +34,33 @@ registerEntity('npc.keeper', (scene, spec) => {
   return new Npc(scene, spec.x, spec.y, {
     name: String(spec.name ?? 'Keeper'),
     lines: Array.isArray(spec.lines) ? spec.lines.map(String) : [],
-    // Optional: `"texture": "npc-smith"` in level JSON after preloading
-    // `assets/npc-smith.png`. See docs/CHARACTERS.md.
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
 });
 
-/* ------------------------------------------------- PARTICIPANT ZONE ___ */
+/* ----------------------------------------------------- Decodify Upgrade */
 
-// TODO(workshop): register your NPC here (challenge 1).
-// TODO(workshop): register your enemy here (challenge 2).
-// TODO(workshop): register your collectible here (challenge 6).
-//
-// One line each. The walkthroughs are in docs/CHALLENGES.md.
-//
-// Pattern:
-//   import { MyThing } from '@/entities/MyThing';
-//   registerEntity('my.thing', (scene, spec) => new MyThing(scene, spec.x, spec.y));
+registerEntity('enemy.snake', (scene, spec) => new BurrowSnake(scene, spec.x, spec.y));
 
-/**
- * A second NPC type. Copy this pattern for your own characters.
- *
- *   import { Npc } from '@/entities/Npc';
- *
- *   registerEntity('npc.smith', (scene, spec) =>
- *     new Npc(scene, spec.x, spec.y, {
- *       name: 'Smith',
- *       lines: ['I fix things.', 'Mostly things I broke.'],
- *     }),
- *   );
- *
- * Then in any level JSON:
- *
- *   { "type": "npc.smith", "x": 12, "y": 13 }
- */
+registerEntity('hole.empty', (scene, spec) => new EmptyHole(scene, spec.x, spec.y));
 
-/**
- * Your first enemy. Copy `Walker` (src/entities/enemies/Walker.ts) to a new
- * file, change how it moves, then register it here.
- *
- *   import { MySlime } from '@/entities/enemies/MySlime';
- *   registerEntity('enemy.slime', (scene, spec) => new MySlime(scene, spec.x, spec.y));
- */
+registerEntity('enemy.boss', (scene, spec) => new BossGlitch(scene, spec.x, spec.y));
 
-// Nothing else needed: importing this file runs the registrations.
+registerEntity('booster.energy', (scene, spec) => {
+  const key = `${scene.levelDef.id}:${Math.round(spec.x)}:${Math.round(spec.y)}`;
+  return new EnergyBooster(scene, spec.x, spec.y, key);
+});
+
+registerEntity('powerup.bird', (scene, spec) => new BirdToken(scene, spec.x, spec.y));
+
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
+
+registerEntity('obstacle.laser', (scene, spec) => {
+  return new LaserGate(scene, spec.x, spec.y, Number(spec.offsetMs ?? 0));
+});
+
+registerEntity('obstacle.tunnel', (scene, spec) => new TunnelBlock(scene, spec.x, spec.y));
+
+registerEntity('obstacle.barrier', (scene, spec) => {
+  return new RotatingBarrier(scene, spec.x, spec.y, Number(spec.offsetMs ?? 0));
+});

@@ -24,7 +24,11 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Action | Keys |
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
+| Auto Sprint | `Z` or double-tap `Right` / `D` (opposite direction cancels) |
+| Cyber Slide / Crouch | Hold `Down` or `S` |
+| Jump / Double Jump | `Space`, `W`, or Up (press twice in air for Double Jump) |
+| Energy Booster (5s Rush) | `E` |
+| Mute / Unmute Audio | `M` |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Unlock all levels (Level Select) | `U` |
