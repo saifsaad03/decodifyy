@@ -239,46 +239,99 @@ export class StoryScene extends Phaser.Scene {
       }
 
       case 'after-1-3': {
-        this.add.image(240, midY, TEX.storyMale).setScale(1.65).setDepth(5);
-        const paper = this.add.rectangle(GAME.WIDTH / 2 + 40, 230, 220, 140, 0xfef3c7, 1).setStrokeStyle(3, 0xd97706).setScale(0.2).setDepth(5);
-        const marker = this.add.circle(GAME.WIDTH / 2 + 85, 220, 9, 0xff2a6d, 0).setDepth(6);
+        // Illustrated Map & Letter
+        this.add.image(200, midY, TEX.storyMale).setScale(1.65).setDepth(5);
+        const mapGroup = this.add.container(GAME.WIDTH / 2 + 50, 225).setScale(0.25).setDepth(5);
+        const paper = this.add.rectangle(0, 0, 280, 175, 0xfef3c7, 1).setStrokeStyle(4, 0xb45309);
+        const mapLines = this.add.graphics();
+        // Winding trail on map
+        mapLines.lineStyle(3, 0x92400e, 0.8);
+        mapLines.beginPath();
+        mapLines.moveTo(-95, 45);
+        mapLines.lineTo(-30, 10);
+        mapLines.lineTo(25, -20);
+        mapLines.lineTo(80, -35);
+        mapLines.strokePath();
+        // Tiny forest trees & mountain icons on map
+        mapLines.fillStyle(0x15803d, 1);
+        mapLines.fillTriangle(-50, 20, -40, -2, -30, 20);
+        mapLines.fillTriangle(15, -5, 25, -28, 35, -5);
+        const startLbl = this.add.text(-95, 58, 'CITY', { fontFamily: GAME.MONO, fontSize: '10px', color: '#78350f', fontStyle: 'bold' }).setOrigin(0.5);
+        const endLbl = this.add.text(80, -56, 'FOREST -> FORTRESS', { fontFamily: GAME.MONO, fontSize: '10px', color: '#dc2626', fontStyle: 'bold' }).setOrigin(0.5);
+        const marker = this.add.text(80, -35, '✕', { fontFamily: GAME.FONT, fontSize: '20px', color: '#dc2626', fontStyle: 'bold' }).setOrigin(0.5).setAlpha(0);
+        mapGroup.add([paper, mapLines, startLbl, endLbl, marker]);
+
         this.tweens.add({
-          targets: paper,
-          scale: 1.3,
-          duration: 1800,
+          targets: mapGroup,
+          scale: 1.18,
+          duration: 1700,
           ease: 'Back.easeOut',
           onComplete: () => {
             marker.setAlpha(1);
-            this.tweens.add({ targets: marker, scale: 1.6, yoyo: true, repeat: -1, duration: 350 });
+            this.tweens.add({ targets: marker, scale: 1.45, yoyo: true, repeat: -1, duration: 350 });
           },
         });
         break;
       }
 
       case 'after-1-4': {
+        // Forgotten forest: trunks + leafy canopies + flashlight cone + pink ribbon clue
         for (let i = 0; i < 7; i++) {
-          this.add.rectangle(100 + i * 130, midY - 40, 26, 150, 0x064e3b, 0.85).setDepth(3);
+          const tx = 95 + i * 130;
+          this.add.rectangle(tx, midY - 25, 22, 130, 0x451a03, 0.95).setDepth(3);
+          this.add.circle(tx, midY - 105, 46, 0x065f46, 0.9).setDepth(3);
+          this.add.circle(tx - 24, midY - 88, 32, 0x047857, 0.85).setDepth(3);
+          this.add.circle(tx + 24, midY - 88, 32, 0x047857, 0.85).setDepth(3);
         }
         const hero = this.add.image(220, midY, TEX.storyMale).setScale(1.65).setDepth(5);
-        this.tweens.add({ targets: hero, x: 430, duration: 2400 });
-        const ribbon = this.add.circle(475, midY + 26, 7, 0xff8ba5, 1).setDepth(5);
-        this.tweens.add({ targets: ribbon, scale: 1.5, yoyo: true, repeat: -1, duration: 400 });
+        const beam = this.add.triangle(330, midY, 0, 0, 150, -40, 150, 40, 0xffe96b, 0.16).setDepth(4);
+        this.tweens.add({ targets: hero, x: 410, duration: 2400 });
+        this.tweens.add({ targets: beam, x: 520, duration: 2400 });
+        // Pink hair ribbon clue
+        const ribbon = this.add.rectangle(490, midY + 28, 18, 8, 0xff3df0, 1).setStrokeStyle(1.5, 0xffffff).setDepth(5);
+        this.tweens.add({ targets: ribbon, scale: 1.35, yoyo: true, repeat: -1, duration: 400 });
+        // Passing shadow enemy
+        const shadow = this.add.image(980, midY, TEX.storyGuard).setScale(1.6).setAlpha(0.55).setDepth(4);
+        this.tweens.add({ targets: shadow, x: 760, duration: 2200, delay: 3800, yoyo: true });
         break;
       }
 
       case 'after-1-5': {
-        const lamp = this.add.circle(260, 160, 14, 0xffe96b, 0.8).setDepth(4);
-        this.tweens.add({ targets: lamp, alpha: 0.2, duration: 280, yoyo: true, repeat: -1 });
-        this.add.image(260, midY, TEX.storyMale).setScale(1.65).setDepth(5);
-        const train = this.add.rectangle(GAME.WIDTH + 180, midY - 12, 280, 68, 0x334155, 1).setStrokeStyle(3, 0x3be8ff).setDepth(6);
-        this.tweens.add({ targets: train, x: -200, duration: 5800, delay: 1000, ease: 'Power1' });
+        // Abandoned station: roof, tracks, flickering lamp, detailed cyber-train
+        this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT - 184, GAME.WIDTH, 6, 0x64748b, 0.9).setDepth(3);
+        const lamp = this.add.circle(240, 155, 16, 0xffe96b, 0.85).setDepth(4);
+        this.add.rectangle(240, 215, 6, 120, 0x475569).setDepth(3);
+        this.tweens.add({ targets: lamp, alpha: 0.25, duration: 260, yoyo: true, repeat: -1 });
+        this.add.image(210, midY, TEX.storyMale).setScale(1.65).setDepth(5);
+
+        const train = this.add.container(GAME.WIDTH + 220, midY - 14).setDepth(6);
+        const body = this.add.rectangle(0, 0, 320, 74, 0x1e293b, 1).setStrokeStyle(3, 0x3be8ff);
+        const stripe = this.add.rectangle(0, 14, 316, 8, 0xff9f1c, 1);
+        const headlight = this.add.triangle(-195, 10, 0, 0, -90, -24, -90, 24, 0xffe96b, 0.28);
+        train.add([headlight, body, stripe]);
+        for (let wx = -110; wx <= 110; wx += 44) {
+          train.add(this.add.rectangle(wx, -10, 28, 22, 0x3be8ff, 0.75));
+        }
+        this.tweens.add({ targets: train, x: -240, duration: 5800, delay: 1000, ease: 'Power1' });
         break;
       }
 
       case 'after-1-6': {
-        this.add.triangle(280, midY + 20, 0, 120, 140, -100, 280, 120, 0x1e293b, 1).setDepth(2);
-        this.add.triangle(620, midY + 20, 0, 120, 160, -120, 320, 120, 0x0f172a, 1).setDepth(2);
-        this.add.image(210, midY + 8, TEX.storyMale).setScale(1.6).setDepth(5);
+        // Stormy mountain: jagged snow-capped peaks, lightning, enemy truck w/ headlights
+        this.add.triangle(260, midY + 20, 0, 120, 150, -130, 300, 120, 0x1e293b, 1).setDepth(2);
+        this.add.triangle(260, midY - 70, 0, 40, 46, -40, 92, 40, 0xe2e8f0, 0.85).setDepth(2);
+        this.add.triangle(640, midY + 20, 0, 120, 170, -150, 340, 120, 0x0f172a, 1).setDepth(2);
+        this.add.triangle(640, midY - 85, 0, 45, 52, -45, 104, 45, 0xe2e8f0, 0.85).setDepth(2);
+        this.add.image(190, midY + 8, TEX.storyMale).setScale(1.6).setDepth(5);
+        // Distant enemy truck
+        const truck = this.add.container(760, midY + 14).setDepth(4);
+        truck.add([
+          this.add.rectangle(0, 0, 68, 30, 0x334155).setStrokeStyle(2, 0xff2a6d),
+          this.add.circle(-20, 18, 7, 0x090e1f),
+          this.add.circle(20, 18, 7, 0x090e1f),
+          this.add.circle(-32, 0, 5, 0xff2a6d),
+        ]);
+        this.tweens.add({ targets: truck, x: 640, duration: 6000 });
         this.add.particles(0, 0, TEX.particle, {
           x: { min: 0, max: GAME.WIDTH },
           y: 40,
@@ -292,35 +345,43 @@ export class StoryScene extends Phaser.Scene {
         }).setDepth(7);
         this.time.delayedCall(900, () => this.cameras.main.flash(180, 255, 255, 255));
         this.time.delayedCall(4500, () => this.cameras.main.flash(180, 255, 255, 255));
-        const headlights = this.add.circle(760, midY - 10, 6, 0xff2a6d, 0.9).setDepth(4);
-        this.tweens.add({ targets: headlights, alpha: 0.3, yoyo: true, repeat: -1, duration: 250 });
         break;
       }
 
       case 'after-1-7': {
-        const spot = this.add.triangle(GAME.WIDTH / 2, 70, 0, 0, -90, 280, 90, 280, 0x3be8ff, 0.16).setDepth(4);
+        // Secret facility: security camera, monitor showing girlfriend, sweeping spotlight, guards, crate
+        this.add.rectangle(GAME.WIDTH / 2, 160, 130, 84, 0x0f172a).setStrokeStyle(2, 0x3be8ff).setDepth(3);
+        this.add.image(GAME.WIDTH / 2, 154, TEX.storyFemale).setScale(0.75).setDepth(3);
+        this.add.text(GAME.WIDTH / 2, 192, 'CELL 09: SECURED', { fontFamily: GAME.MONO, fontSize: '9px', color: '#ff2a6d' }).setOrigin(0.5).setDepth(3);
+
+        const spot = this.add.triangle(240, 70, 0, 0, -80, 280, 80, 280, 0x3be8ff, 0.14).setDepth(4);
         this.tweens.add({ targets: spot, angle: { from: -22, to: 22 }, duration: 1800, yoyo: true, repeat: -1 });
-        this.add.image(540, midY, TEX.storyGuard).setScale(1.7).setDepth(5);
-        this.add.image(615, midY, TEX.storyGuard).setScale(1.7).setFlipX(true).setDepth(5);
-        this.add.rectangle(240, midY + 14, 48, 48, 0x334155).setStrokeStyle(2, 0x3be8ff).setDepth(6);
+        this.add.image(580, midY, TEX.storyGuard).setScale(1.7).setDepth(5);
+        this.add.image(660, midY, TEX.storyGuard).setScale(1.7).setFlipX(true).setDepth(5);
+        this.add.image(250, midY + 14, TEX.crate).setScale(1.6).setDepth(6);
         this.add.image(195, midY + 12, TEX.storyMale).setScale(1.45).setDepth(5);
         break;
       }
 
       case 'after-1-8': {
+        // Enemy fortress: armored tower walls, warning sign, alarm beacons, heavy blast doors
+        this.add.rectangle(GAME.WIDTH / 2, midY - 60, 320, 210, 0x16122b, 1).setStrokeStyle(3, 0x7b2cbf).setDepth(3);
+        this.add.text(GAME.WIDTH / 2, 118, '⚠ FORTRESS SECTOR 9 ⚠', { fontFamily: GAME.MONO, fontSize: '12px', fontStyle: 'bold', color: '#ffe96b' }).setOrigin(0.5).setDepth(6);
         const doorL = this.add.rectangle(GAME.WIDTH / 2 - 42, midY - 26, 80, 140, 0x1e1b4b).setStrokeStyle(3, 0xff3df0).setDepth(5);
         const doorR = this.add.rectangle(GAME.WIDTH / 2 + 42, midY - 26, 80, 140, 0x1e1b4b).setStrokeStyle(3, 0xff3df0).setDepth(5);
-        const alarm = this.add.circle(GAME.WIDTH / 2, 110, 14, 0xff2a6d, 0.9).setDepth(6);
-        this.tweens.add({ targets: alarm, alpha: 0.15, duration: 260, yoyo: true, repeat: -1 });
+        const alarm = this.add.circle(GAME.WIDTH / 2, 92, 12, 0xff2a6d, 0.95).setDepth(6);
+        this.tweens.add({ targets: alarm, alpha: 0.15, duration: 240, yoyo: true, repeat: -1 });
         this.time.delayedCall(2400, () => {
           this.tweens.add({ targets: doorL, x: GAME.WIDTH / 2 - 110, duration: 1200 });
           this.tweens.add({ targets: doorR, x: GAME.WIDTH / 2 + 110, duration: 1200 });
         });
-        this.add.image(220, midY, TEX.storyMale).setScale(1.7).setDepth(6);
+        this.add.image(200, midY, TEX.storyMale).setScale(1.7).setDepth(6);
         break;
       }
 
       case 'after-1-9': {
+        // Final rescue: vault frame behind, reunion, hearts, YOU FOUND HER! banner
+        this.add.rectangle(GAME.WIDTH / 2, midY - 28, 220, 150, 0x1e1b4b, 0.7).setStrokeStyle(3, 0x7ef2d0).setDepth(3);
         const hero = this.add.image(220, midY, TEX.storyMale).setScale(1.8).setDepth(6);
         const gf = this.add.image(660, midY, TEX.storyFemale).setScale(1.75).setDepth(6);
         this.tweens.add({
@@ -332,6 +393,19 @@ export class StoryScene extends Phaser.Scene {
             this.tweens.add({ targets: gf, x: 500, duration: 900, ease: 'Sine.easeOut' });
             const heart = this.add.text(476, midY - 64, '♥', { fontSize: '42px', color: '#ff3df0' }).setOrigin(0.5).setDepth(8);
             this.tweens.add({ targets: heart, y: midY - 104, scale: 1.4, duration: 1400, yoyo: true, repeat: -1 });
+            const banner = this.add
+              .text(GAME.WIDTH / 2, 125, 'YOU FOUND HER!', {
+                fontFamily: GAME.FONT,
+                fontSize: '42px',
+                fontStyle: 'bold',
+                color: '#ffe96b',
+                stroke: '#090e1f',
+                strokeThickness: 8,
+              })
+              .setOrigin(0.5)
+              .setDepth(9)
+              .setAlpha(0);
+            this.tweens.add({ targets: banner, alpha: 1, duration: 500, delay: 1200 });
           },
         });
         break;

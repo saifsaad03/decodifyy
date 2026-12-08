@@ -222,13 +222,17 @@ export class LevelSelectScene extends Phaser.Scene {
         .setOrigin(0.5);
 
       if (best) {
+        const tickBg = this.add.circle(pos.x + 19, pos.y - 19, 10, 0x22c55e, 1).setStrokeStyle(2, 0xffffff, 0.9);
+        tickBg.setDepth(5);
         this.add
-          .text(pos.x + 18, pos.y - 20, '★', {
+          .text(pos.x + 19, pos.y - 19, '✓', {
             fontFamily: GAME.FONT,
-            fontSize: '16px',
-            color: '#ffe96b',
+            fontSize: '13px',
+            fontStyle: 'bold',
+            color: '#ffffff',
           })
-          .setOrigin(0.5);
+          .setOrigin(0.5)
+          .setDepth(6);
       }
 
       circle.on('pointerdown', () => {
@@ -373,9 +377,13 @@ export class LevelSelectScene extends Phaser.Scene {
       )
       .setColor(node.unlocked ? (meta?.diffColor ?? '#7ef2d0') : '#ff8ba5');
     this.infoDesc.setText(meta?.desc ?? '');
-    this.infoBest.setText(
-      best ? `BEST: ${best.coins} coins · ${best.score} pts` : 'NOT COMPLETED YET',
-    );
+    this.infoBest
+      .setText(
+        best
+          ? `✓ COMPLETED   ·   BEST: ${best.coins} coins · ${best.score} pts`
+          : 'NOT COMPLETED YET',
+      )
+      .setColor(best ? '#4ade80' : '#9fb4cc');
     this.playBtn.setAlpha(node.unlocked ? 1 : 0.45);
   }
 
