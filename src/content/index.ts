@@ -2,6 +2,7 @@ import { registerEntity } from '@/core/Registry';
 import { BirdToken } from '@/entities/BirdToken';
 import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
+import { CyberProp } from '@/entities/CyberProp';
 import { EmptyHole } from '@/entities/EmptyHole';
 import { EnergyBooster } from '@/entities/EnergyBooster';
 import { Goal } from '@/entities/Goal';
@@ -64,3 +65,6 @@ registerEntity('obstacle.tunnel', (scene, spec) => new TunnelBlock(scene, spec.x
 registerEntity('obstacle.barrier', (scene, spec) => {
   return new RotatingBarrier(scene, spec.x, spec.y, Number(spec.offsetMs ?? 0));
 });
+
+registerEntity('prop.cat', (scene, spec) => new CyberProp(scene, spec.x, spec.y, 'cat'));
+registerEntity('prop.sign', (scene, spec) => new CyberProp(scene, spec.x, spec.y, 'sign'));

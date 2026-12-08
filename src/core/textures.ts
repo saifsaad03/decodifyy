@@ -36,6 +36,8 @@ export const TEX = {
   tunnelBlock: 'tunnel-block',
   barrier: 'barrier',
   boss: 'boss',
+  propCat: 'prop-cat',
+  propSign: 'prop-sign',
 } as const;
 
 /** The hero sheet is 16 frames of 32×32, laid out left to right. */
@@ -717,6 +719,44 @@ function drawBoss(ctx: Ctx): void {
   drawFrame(48, true);
 }
 
+function drawPropCat(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 36, 24);
+  // Sleeping robot cat body
+  ctx.fillStyle = '#334155';
+  rounded(ctx, 4, 8, 24, 14, 6);
+  ctx.fill();
+  // Ears
+  ctx.fillStyle = '#ff3df0';
+  ctx.fillRect(6, 4, 4, 5);
+  ctx.fillRect(14, 4, 4, 5);
+  // Closed cyber-visor eyes
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(8, 12, 4, 2);
+  ctx.fillRect(15, 12, 4, 2);
+  // Curled tail
+  ctx.strokeStyle = '#3be8ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(28, 16, 4, 0, Math.PI * 1.4);
+  ctx.stroke();
+}
+
+function drawPropSign(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 40);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(14, 18, 4, 22);
+  ctx.fillStyle = '#0f172a';
+  rounded(ctx, 2, 4, 28, 16, 3);
+  ctx.fill();
+  ctx.strokeStyle = '#ff3df0';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(3, 5, 26, 14);
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(6, 9, 20, 2);
+  ctx.fillStyle = '#ffe96b';
+  ctx.fillRect(8, 13, 16, 2);
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -745,6 +785,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tunnelBlock, 32, 32, drawTunnelBlock);
   makeCanvas(scene, TEX.barrier, 32, 32, drawBarrier);
   makeCanvas(scene, TEX.boss, 96, 48, drawBoss);
+  makeCanvas(scene, TEX.propCat, 36, 24, drawPropCat);
+  makeCanvas(scene, TEX.propSign, 32, 40, drawPropSign);
 
   // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {
