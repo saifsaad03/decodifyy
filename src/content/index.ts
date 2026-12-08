@@ -7,6 +7,7 @@ import { EmptyHole } from '@/entities/EmptyHole';
 import { EnergyBooster } from '@/entities/EnergyBooster';
 import { Goal } from '@/entities/Goal';
 import { LaserGate } from '@/entities/LaserGate';
+import { MagnetPowerup } from '@/entities/MagnetPowerup';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { RotatingBarrier } from '@/entities/RotatingBarrier';
@@ -53,6 +54,8 @@ registerEntity('booster.energy', (scene, spec) => {
 });
 
 registerEntity('powerup.bird', (scene, spec) => new BirdToken(scene, spec.x, spec.y));
+
+registerEntity('powerup.magnet', (scene, spec) => new MagnetPowerup(scene, spec.x, spec.y));
 
 registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
 

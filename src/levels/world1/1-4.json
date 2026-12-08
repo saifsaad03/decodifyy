@@ -32,7 +32,7 @@
   ],
   "objects": [
     { "type": "npc.keeper", "x": 6, "y": 14, "name": "Feather", "lines": ["A cyber-bird lives near the high platform!", "Touch its token for free sky coins."] },
-    { "type": "powerup.bird", "x": 21, "y": 7 },
+    { "type": "powerup.bird", "x": 18, "y": 14 },
     { "type": "coin", "x": 13, "y": 9 },
     { "type": "coin", "x": 15, "y": 9 },
     { "type": "coin", "x": 38, "y": 9 },

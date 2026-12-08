@@ -38,6 +38,7 @@ export const TEX = {
   boss: 'boss',
   propCat: 'prop-cat',
   propSign: 'prop-sign',
+  magnet: 'magnet',
 } as const;
 
 /** The hero sheet is 16 frames of 32×32, laid out left to right. */
@@ -763,6 +764,26 @@ function drawPropSign(ctx: Ctx): void {
   ctx.fillRect(8, 13, 16, 2);
 }
 
+function drawMagnet(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+  ctx.fillStyle = 'rgba(59, 232, 255, 0.22)';
+  circle(ctx, 14, 14, 13);
+  ctx.fill();
+  // U-shaped magnet
+  ctx.strokeStyle = '#ff3df0';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(14, 13, 7, 0, Math.PI, false);
+  ctx.stroke();
+  ctx.fillStyle = '#ff3df0';
+  ctx.fillRect(4.5, 6, 5, 8);
+  ctx.fillRect(18.5, 6, 5, 8);
+  // Glowing cyan tips
+  ctx.fillStyle = '#3be8ff';
+  ctx.fillRect(4.5, 4, 5, 3);
+  ctx.fillRect(18.5, 4, 5, 3);
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -793,6 +814,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.boss, 96, 48, drawBoss);
   makeCanvas(scene, TEX.propCat, 36, 24, drawPropCat);
   makeCanvas(scene, TEX.propSign, 32, 40, drawPropSign);
+  makeCanvas(scene, TEX.magnet, 28, 28, drawMagnet);
 
   // Hero and strips: slice them into frames manually.
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {

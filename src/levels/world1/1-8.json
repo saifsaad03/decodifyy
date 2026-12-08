@@ -32,6 +32,7 @@
   ],
   "objects": [
     { "type": "prop.sign", "x": 4, "y": 14 },
+    { "type": "powerup.magnet", "x": 12, "y": 14 },
     { "type": "booster.energy", "x": 8, "y": 11 },
     { "type": "coin", "x": 9, "y": 11 },
     { "type": "coin", "x": 10, "y": 11 },
@@ -49,7 +50,7 @@
     { "type": "obstacle.barrier", "x": 39, "y": 14, "offsetMs": 900 },
     { "type": "checkpoint", "x": 49, "y": 14 },
     { "type": "prop.cat", "x": 51, "y": 14 },
-    { "type": "powerup.bird", "x": 59, "y": 6 },
+    { "type": "powerup.bird", "x": 54, "y": 14 },
     { "type": "hole.empty", "x": 56, "y": 14 },
     { "type": "enemy.snake", "x": 62, "y": 14 },
     { "type": "coin", "x": 64, "y": 14 },

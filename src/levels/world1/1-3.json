@@ -32,6 +32,7 @@
   ],
   "objects": [
     { "type": "npc.keeper", "x": 5, "y": 14, "name": "Glitch-Bot", "lines": ["Tap SPACE twice for a mid-air boost!", "Also: try sliding under that tunnel later."] },
+    { "type": "powerup.magnet", "x": 10, "y": 14 },
     { "type": "coin", "x": 14, "y": 9 },
     { "type": "coin", "x": 16, "y": 8 },
     { "type": "coin", "x": 18, "y": 9 },

@@ -71,6 +71,8 @@ export interface GameEvents {
   'checkpoint:activated': { x: number; y: number };
   'mute:changed': { muted: boolean };
   'env:changed': { state: 'day' | 'night' | 'summer' | 'winter' };
+  'combo:changed': { combo: number };
+  'magnet:changed': { active: boolean; remainingMs: number };
   'level:started': {
     levelId: string;
     name: string;

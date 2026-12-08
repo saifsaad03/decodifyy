@@ -22,6 +22,7 @@ export class HudScene extends Phaser.Scene {
   private rushBarFill!: Phaser.GameObjects.Rectangle;
   private rushEdgeGlow!: Phaser.GameObjects.Rectangle;
   private sprintText!: Phaser.GameObjects.Text;
+  private comboText!: Phaser.GameObjects.Text;
   private checkpointText!: Phaser.GameObjects.Text;
   private envText!: Phaser.GameObjects.Text;
   private muteText!: Phaser.GameObjects.Text;
@@ -93,6 +94,18 @@ export class HudScene extends Phaser.Scene {
         color: '#ff3df0',
       })
       .setOrigin(0.5, 0.5)
+      .setDepth(DEPTH.hud);
+
+    this.comboText = this.add
+      .text(28, 66, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#ffe96b',
+        stroke: '#090e1f',
+        strokeThickness: 4,
+      })
+      .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
     this.rushBarBg = this.add
@@ -231,6 +244,14 @@ export class HudScene extends Phaser.Scene {
       bus.on('checkpoint:activated', () => this.refreshStats()),
       bus.on('mute:changed', () => this.refreshStats()),
       bus.on('env:changed', ({ state }) => this.setEnvLabel(state)),
+      bus.on('combo:changed', ({ combo }) => {
+        this.comboText.setText(combo >= 2 ? `🔥 ${combo}x COMBO` : '');
+      }),
+      bus.on('magnet:changed', ({ active, remainingMs }) => {
+        if (active && !this.rushBarBg.visible) {
+          this.sprintText.setText(`🧲 MAGNET ${(remainingMs / 1000).toFixed(1)}s`);
+        }
+      }),
       bus.on('sprint:changed', ({ active }) => {
         this.sprintText.setText(active ? '⚡ AUTO SPRINT' : '');
       }),

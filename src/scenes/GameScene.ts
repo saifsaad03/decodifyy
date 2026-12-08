@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { askLines } from '@/ai/client';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
@@ -13,6 +14,7 @@ import { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
 import type { EnergyBooster } from '@/entities/EnergyBooster';
 import type { LaserGate } from '@/entities/LaserGate';
+import type { MagnetPowerup } from '@/entities/MagnetPowerup';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
@@ -35,6 +37,7 @@ export interface WorldGroups {
   platforms: Phaser.Physics.Arcade.Group;
   boosters: Phaser.Physics.Arcade.Group;
   birdTokens: Phaser.Physics.Arcade.Group;
+  magnets: Phaser.Physics.Arcade.Group;
   checkpoints: Phaser.Physics.Arcade.StaticGroup;
   lasers: Phaser.Physics.Arcade.Group;
   tunnels: Phaser.Physics.Arcade.Group;
@@ -61,6 +64,8 @@ export class GameScene extends Phaser.Scene {
   private levelStartAt = 0;
   private coinCombo = 0;
   private lastCoinAt = 0;
+  private magnetUntil = 0;
+  private magnetRing?: Phaser.GameObjects.Arc;
   private tuning?: TuningPanel;
   private env?: EnvironmentSystem;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -84,6 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.levelStartAt = this.time.now;
     this.coinCombo = 0;
     this.lastCoinAt = 0;
+    this.magnetUntil = 0;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -104,6 +110,7 @@ export class GameScene extends Phaser.Scene {
       platforms: this.physics.add.group({ allowGravity: false }),
       boosters: this.physics.add.group({ allowGravity: false }),
       birdTokens: this.physics.add.group({ allowGravity: false }),
+      magnets: this.physics.add.group({ allowGravity: false }),
       checkpoints: this.physics.add.staticGroup(),
       lasers: this.physics.add.group({ allowGravity: false }),
       tunnels: this.physics.add.group({ allowGravity: false, immovable: true }),
@@ -124,6 +131,7 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera();
     this.setupCollisions();
+    this.enhanceFirstNpcWithAi();
 
     this.scene.launch(SCENES.HUD, { levelId: def.id });
     this.scene.bringToTop(SCENES.HUD);
@@ -175,6 +183,8 @@ export class GameScene extends Phaser.Scene {
 
     this.player.update(time, delta);
     this.carryRiders();
+    this.updateMagnet(time);
+    this.updateComboDecay(time);
 
     if (!this.inSkyBonus) {
       const targetOffsetX = this.player.direction * 46;
@@ -224,6 +234,10 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.groups.birdTokens, (_p, object) => {
       this.handleBirdToken(object as BirdToken);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.magnets, (_p, object) => {
+      this.handleMagnet(object as MagnetPowerup);
     });
 
     this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
@@ -282,12 +296,36 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     const now = this.time.now;
-    this.coinCombo = now - this.lastCoinAt < 1400 ? this.coinCombo + 1 : 0;
+    this.coinCombo = now - this.lastCoinAt < 1500 ? Math.min(5, this.coinCombo + 1) : 1;
     this.lastCoinAt = now;
     gameState.addCoin();
+    if (this.coinCombo >= 2) {
+      gameState.addScore((this.coinCombo - 1) * 5);
+    }
+    bus.emit('combo:changed', { combo: this.coinCombo });
     playCoinCombo(this, this.coinCombo);
     this.burst(coin.x, coin.y, 0xffd166, 6);
-    this.floatText(coin.x, coin.y - 10, '+10', '#ffe96b');
+    this.floatText(
+      coin.x,
+      coin.y - 10,
+      this.coinCombo >= 2 ? `+${10 + (this.coinCombo - 1) * 5} (${this.coinCombo}x)` : '+10',
+      '#ffe96b',
+    );
+  }
+
+  private handleMagnet(magnet: MagnetPowerup): void {
+    if (!magnet.collect()) return;
+    this.magnetUntil = this.time.now + 8000;
+    if (!this.magnetRing) {
+      this.magnetRing = this.add
+        .circle(this.player.x, this.player.y, 24, 0x3be8ff, 0)
+        .setStrokeStyle(2, 0x3be8ff, 0.65)
+        .setDepth(DEPTH.player - 1);
+    }
+    playSfx(this, 'booster');
+    this.burst(magnet.x, magnet.y, 0x3be8ff, 10);
+    this.floatText(magnet.x, magnet.y - 12, 'MAGNET 8s!', '#3be8ff');
+    bus.emit('toast', { text: 'CYBER MAGNET ACTIVE! COINS PULL TOWARD YOU!' });
   }
 
   private handleBooster(booster: EnergyBooster): void {
@@ -366,12 +404,20 @@ export class GameScene extends Phaser.Scene {
       .play('bird-fly');
 
     const bonusCoins: Coin[] = [];
-    const startX = Math.max(120, returnX - 180);
-    for (let i = 0; i < 16; i++) {
-      const cx = startX + i * 38;
-      const cy = skyY + Math.sin(i * 0.7) * 55;
+    const startX = Math.max(100, returnX - 200);
+    for (let i = 0; i < 22; i++) {
+      const cx = startX + i * 32;
+      const cy = skyY + Math.sin(i * 0.65) * 60;
       const c = new Coin(this, cx, cy);
       bonusCoins.push(c);
+    }
+
+    const skyClouds: Phaser.GameObjects.Rectangle[] = [];
+    for (let i = 0; i < 6; i++) {
+      const cl = this.add
+        .rectangle(startX + i * 130, skyY + (i % 2 === 0 ? -90 : 75), 90, 22, 0x3be8ff, 0.25)
+        .setDepth(DEPTH.clouds);
+      skyClouds.push(cl);
     }
 
     bus.emit('toast', { text: 'BIRD RESCUE! SKY BONUS — STEER WITH ARROWS / WASD!' });
@@ -418,6 +464,7 @@ export class GameScene extends Phaser.Scene {
             onComplete: () => {
               bird.destroy();
               skyBg.destroy();
+              skyClouds.forEach((cl) => cl.destroy());
               bonusCoins.forEach((c) => {
                 if (c.active) c.destroy();
               });
@@ -546,6 +593,61 @@ export class GameScene extends Phaser.Scene {
   }
 
   /* ------------------------------------------------------------ effects */
+
+  private updateMagnet(time: number): void {
+    const active = time < this.magnetUntil;
+    if (!active) {
+      if (this.magnetRing) {
+        this.magnetRing.destroy();
+        this.magnetRing = undefined;
+        bus.emit('magnet:changed', { active: false, remainingMs: 0 });
+      }
+      return;
+    }
+
+    bus.emit('magnet:changed', { active: true, remainingMs: this.magnetUntil - time });
+    if (this.magnetRing) {
+      this.magnetRing.setPosition(this.player.x, this.player.y);
+      this.magnetRing.setScale(0.92 + 0.12 * Math.sin(time * 0.012));
+    }
+
+    for (const child of this.groups.coins.getChildren()) {
+      const coin = child as Coin;
+      if (!coin.active || coin.collected) continue;
+      const dist = Phaser.Math.Distance.Between(coin.x, coin.y, this.player.x, this.player.y);
+      if (dist < 190) {
+        coin.x = Phaser.Math.Linear(coin.x, this.player.x, 0.14);
+        coin.y = Phaser.Math.Linear(coin.y, this.player.y, 0.14);
+        coin.body.updateFromGameObject();
+      }
+    }
+  }
+
+  private updateComboDecay(time: number): void {
+    if (this.coinCombo > 0 && time - this.lastCoinAt >= 1500) {
+      this.coinCombo = 0;
+      bus.emit('combo:changed', { combo: 0 });
+    }
+  }
+
+  /**
+   * Optional Challenge 12 AI Bonus: non-blocking NPC dialogue upgrade.
+   * Silently keeps authored fallback lines whenever AI gateway is offline.
+   */
+  private enhanceFirstNpcWithAi(): void {
+    const npc = this.groups.npcs.getChildren()[0] as Npc | undefined;
+    if (!npc) return;
+
+    void askLines(
+      `You are ${npc.npcName}, a witty cyberpunk NPC in Decodify.
+       The player is in "${this.levelDef.name}" (theme: ${this.levelDef.theme ?? 'cyber'}, deaths so far: ${gameState.levelDeaths}).
+       Write 3 short funny lines (max 11 words each). No quotes or numbering.`,
+    ).then((lines) => {
+      if (lines && lines.length > 0 && npc.active) {
+        npc.setLines(lines);
+      }
+    });
+  }
 
   private hitstop(ms: number): void {
     this.physics.world.pause();

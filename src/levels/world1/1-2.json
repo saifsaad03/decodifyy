@@ -214,6 +214,11 @@
       "speed": 90
     },
     {
+      "type": "powerup.bird",
+      "x": 20,
+      "y": 14
+    },
+    {
       "type": "hole.empty",
       "x": 11,
       "y": 14

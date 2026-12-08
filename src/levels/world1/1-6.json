@@ -34,6 +34,7 @@
     { "type": "booster.energy", "x": 8, "y": 14 },
     { "type": "npc.keeper", "x": 5, "y": 14, "name": "Volt", "lines": ["Press Z to Sprint, hold DOWN to Sprint-Slide!", "Press E to burn an Energy Booster!"] },
     { "type": "prop.sign", "x": 11, "y": 14 },
+    { "type": "powerup.magnet", "x": 13, "y": 14 },
     { "type": "coin", "x": 15, "y": 9 },
     { "type": "coin", "x": 17, "y": 9 },
     { "type": "enemy.walker", "x": 22, "y": 14 },
