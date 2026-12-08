@@ -20,7 +20,18 @@ export type SfxKey =
   | 'laser'
   | 'win'
   | 'gameover'
-  | 'snake';
+  | 'snake'
+  | 'impact'
+  | 'water'
+  | 'horse'
+  | 'paper'
+  | 'discovery'
+  | 'forest'
+  | 'train'
+  | 'thunder'
+  | 'alarm'
+  | 'door'
+  | 'reunion';
 
 let muted = (() => {
   try {
@@ -133,6 +144,33 @@ const SYNTH_RECIPES: Record<SfxKey, () => void> = {
   gameover: () => {
     tone(340, 170, 0.18, 'sawtooth', 0.09);
     setTimeout(() => tone(220, 90, 0.28, 'sawtooth', 0.09), 160);
+  },
+  impact: () => tone(120, 45, 0.22, 'sawtooth', 0.11),
+  water: () => tone(280, 190, 0.25, 'sine', 0.05),
+  horse: () => {
+    tone(480, 660, 0.12, 'triangle', 0.07);
+    setTimeout(() => tone(180, 120, 0.08, 'square', 0.05), 140);
+  },
+  paper: () => tone(900, 1300, 0.1, 'triangle', 0.05),
+  discovery: () => {
+    tone(440, 660, 0.14, 'sine', 0.08);
+    setTimeout(() => tone(660, 880, 0.18, 'sine', 0.08), 110);
+  },
+  forest: () => tone(210, 170, 0.3, 'sine', 0.04),
+  train: () => {
+    tone(320, 310, 0.28, 'sawtooth', 0.07);
+    setTimeout(() => tone(240, 235, 0.25, 'sawtooth', 0.07), 180);
+  },
+  thunder: () => tone(95, 38, 0.45, 'sawtooth', 0.11),
+  alarm: () => {
+    tone(720, 520, 0.16, 'square', 0.07);
+    setTimeout(() => tone(720, 520, 0.16, 'square', 0.07), 220);
+  },
+  door: () => tone(140, 85, 0.32, 'triangle', 0.09),
+  reunion: () => {
+    tone(523, 659, 0.16, 'sine', 0.09);
+    setTimeout(() => tone(659, 784, 0.16, 'sine', 0.09), 140);
+    setTimeout(() => tone(784, 1046, 0.28, 'sine', 0.1), 280);
   },
 };
 

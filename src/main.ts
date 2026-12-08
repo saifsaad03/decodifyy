@@ -12,6 +12,7 @@ import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 import { SettingsScene } from '@/scenes/SettingsScene';
+import { StoryScene } from '@/scenes/StoryScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -40,6 +41,7 @@ const config: Phaser.Types.Core.GameConfig = {
     LevelSelectScene,
     SettingsScene,
     CreditsScene,
+    StoryScene,
     GameScene,
     HudScene,
     PauseScene,

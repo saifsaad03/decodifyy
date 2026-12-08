@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
+import { STORY_FOR_LEVEL } from '@/data/story';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
@@ -87,7 +88,13 @@ export class ResultScene extends Phaser.Scene {
         .setDepth(DEPTH.overlay);
     }
 
-    if (complete && next) {
+    if (complete && data.levelId === '1-9') {
+      new Button(this, GAME.WIDTH / 2, 392, 'Watch Ending: The Final Rescue', {
+        primary: true,
+        onClick: () => this.startFinale(),
+      });
+      new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() });
+    } else if (complete && next) {
       new Button(this, GAME.WIDTH / 2, 392, `Next: ${next.name}`, {
         primary: true,
         onClick: () => this.startNext(next.id),
@@ -114,16 +121,33 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay);
 
     this.input.keyboard?.on('keydown-ENTER', () => {
-      if (complete && next) this.startNext(next.id);
+      if (complete && data.levelId === '1-9') this.startFinale();
+      else if (complete && next) this.startNext(next.id);
       else this.toSelect();
     });
     this.input.keyboard?.on('keydown-ESC', () => this.toSelect());
     this.input.keyboard?.on('keydown-R', () => this.retry());
   }
 
+  private startFinale(): void {
+    this.scene.start(SCENES.STORY, {
+      storyId: 'after-1-9',
+      nextScene: SCENES.CREDITS,
+    });
+  }
+
   private startNext(levelId: string): void {
     gameState.startLevel(levelId);
-    this.scene.start(SCENES.GAME, { levelId });
+    const storyId = STORY_FOR_LEVEL[this.result.levelId];
+    if (storyId) {
+      this.scene.start(SCENES.STORY, {
+        storyId,
+        nextScene: SCENES.GAME,
+        nextLevelId: levelId,
+      });
+    } else {
+      this.scene.start(SCENES.GAME, { levelId });
+    }
   }
 
   private retry(): void {

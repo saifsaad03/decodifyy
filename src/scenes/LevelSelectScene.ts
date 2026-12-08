@@ -140,6 +140,28 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(0, 0.5);
 
+    const storyBtn = this.add
+      .text(GAME.WIDTH - 168, 38, '[S] STORY INTRO', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#090e1f',
+        backgroundColor: '#ffe96b',
+        padding: { x: 10, y: 6 },
+      })
+      .setOrigin(1, 0.5)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => {
+        gameState.startRun('1-1');
+        this.scene.start(SCENES.STORY, {
+          storyId: 'opening',
+          nextScene: SCENES.GAME,
+          nextLevelId: '1-1',
+        });
+      });
+    storyBtn.on('pointerover', () => storyBtn.setAlpha(0.85));
+    storyBtn.on('pointerout', () => storyBtn.setAlpha(1));
+
     const unlockBtn = this.add
       .text(GAME.WIDTH - 24, 38, '[U] UNLOCK ALL', {
         fontFamily: GAME.MONO,
@@ -294,6 +316,14 @@ export class LevelSelectScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-U', () => {
       save.unlockAll(levels.map((l) => l.id));
       this.scene.restart();
+    });
+    this.input.keyboard?.on('keydown-S', () => {
+      gameState.startRun('1-1');
+      this.scene.start(SCENES.STORY, {
+        storyId: 'opening',
+        nextScene: SCENES.GAME,
+        nextLevelId: '1-1',
+      });
     });
     this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
