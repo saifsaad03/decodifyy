@@ -43,19 +43,23 @@ let muted = (() => {
 
 let musicVol = (() => {
   try {
-    const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem(MUSIC_VOL_KEY)) : NaN;
-    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.6;
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(MUSIC_VOL_KEY) : null;
+    if (raw === null) return 0.5;
+    const v = Number(raw);
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.5;
   } catch {
-    return 0.6;
+    return 0.5;
   }
 })();
 
 let sfxVol = (() => {
   try {
-    const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem(SFX_VOL_KEY)) : NaN;
-    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.75;
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SFX_VOL_KEY) : null;
+    if (raw === null) return 0.5;
+    const v = Number(raw);
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.5;
   } catch {
-    return 0.75;
+    return 0.5;
   }
 })();
 
