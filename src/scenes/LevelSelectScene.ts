@@ -141,7 +141,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0, 0.5);
 
     const storyBtn = this.add
-      .text(GAME.WIDTH - 168, 38, '[S] STORY INTRO', {
+      .text(GAME.WIDTH - 168, 38, '[S] FULL STORY', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         fontStyle: 'bold',
@@ -151,14 +151,7 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(1, 0.5)
       .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => {
-        gameState.startRun('1-1');
-        this.scene.start(SCENES.STORY, {
-          storyId: 'opening',
-          nextScene: SCENES.GAME,
-          nextLevelId: '1-1',
-        });
-      });
+      .on('pointerdown', () => this.startFullStory());
     storyBtn.on('pointerover', () => storyBtn.setAlpha(0.85));
     storyBtn.on('pointerout', () => storyBtn.setAlpha(1));
 
@@ -317,14 +310,7 @@ export class LevelSelectScene extends Phaser.Scene {
       save.unlockAll(levels.map((l) => l.id));
       this.scene.restart();
     });
-    this.input.keyboard?.on('keydown-S', () => {
-      gameState.startRun('1-1');
-      this.scene.start(SCENES.STORY, {
-        storyId: 'opening',
-        nextScene: SCENES.GAME,
-        nextLevelId: '1-1',
-      });
-    });
+    this.input.keyboard?.on('keydown-S', () => this.startFullStory());
     this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       const match = /^Digit([0-9])$/.exec(event.code);
@@ -335,6 +321,25 @@ export class LevelSelectScene extends Phaser.Scene {
         this.select(index);
         this.startSelected();
       }
+    });
+  }
+
+  private startFullStory(): void {
+    gameState.startRun('1-1');
+    this.scene.start(SCENES.STORY, {
+      storyId: 'opening',
+      playlist: [
+        'after-1-1',
+        'after-1-2',
+        'after-1-3',
+        'after-1-4',
+        'after-1-5',
+        'after-1-6',
+        'after-1-7',
+        'after-1-8',
+        'after-1-9',
+      ],
+      nextScene: SCENES.LEVEL_SELECT,
     });
   }
 

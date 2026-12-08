@@ -7,17 +7,19 @@ import { STORY_CHAPTERS, type StoryChapter, type StoryId } from '@/data/story';
 
 export interface StorySceneData {
   storyId: StoryId;
+  playlist?: StoryId[];
   nextScene?: string;
   nextLevelId?: string;
 }
 
 /**
  * Modular Story & Cinematic Scene for DECODE: THE LAST JOURNEY.
- * Plays short, skippable animated cutscenes between levels without altering
- * gameplay state (lives, coins, score, boosters, or save progression).
+ * Plays short, skippable animated cutscenes between levels (or a full
+ * sequential story playlist) without altering gameplay state.
  */
 export class StoryScene extends Phaser.Scene {
   private done = false;
+  private playlist: StoryId[] = [];
   private nextScene: string = SCENES.GAME;
   private nextLevelId?: string;
   private speakerText!: Phaser.GameObjects.Text;
@@ -30,6 +32,7 @@ export class StoryScene extends Phaser.Scene {
   create(data: StorySceneData): void {
     this.done = false;
     const chapter = STORY_CHAPTERS[data.storyId] ?? STORY_CHAPTERS.opening;
+    this.playlist = Array.isArray(data.playlist) ? [...data.playlist] : [];
     this.nextScene = data.nextScene ?? SCENES.GAME;
     this.nextLevelId = data.nextLevelId;
 
@@ -65,9 +68,10 @@ export class StoryScene extends Phaser.Scene {
       })
       .setDepth(DEPTH.overlay + 1);
 
-    // Skip button
+    // Skip / Exit buttons
+    const hasMore = this.playlist.length > 0;
     const skipBtn = this.add
-      .text(GAME.WIDTH - 22, 26, 'SKIP [SPACE / ESC] >>', {
+      .text(GAME.WIDTH - 22, 26, hasMore ? 'NEXT CHAPTER [SPACE] >>' : 'SKIP [SPACE / ESC] >>', {
         fontFamily: GAME.MONO,
         fontSize: '12px',
         fontStyle: 'bold',
@@ -78,9 +82,25 @@ export class StoryScene extends Phaser.Scene {
       .setOrigin(1, 0.5)
       .setDepth(DEPTH.overlay + 1)
       .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => this.finish());
+      .on('pointerdown', () => this.finish(false));
     skipBtn.on('pointerover', () => skipBtn.setAlpha(0.85));
     skipBtn.on('pointerout', () => skipBtn.setAlpha(1));
+
+    if (hasMore) {
+      this.add
+        .text(GAME.WIDTH - 220, 26, 'EXIT [ESC]', {
+          fontFamily: GAME.MONO,
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          backgroundColor: '#334155',
+          padding: { x: 8, y: 5 },
+        })
+        .setOrigin(1, 0.5)
+        .setDepth(DEPTH.overlay + 1)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.finish(true));
+    }
 
     // Dialogue box inside bottom letterbox
     this.speakerText = this.add
@@ -121,12 +141,12 @@ export class StoryScene extends Phaser.Scene {
     }
 
     // Auto-finish at chapter end
-    this.time.delayedCall(chapter.durationMs, () => this.finish());
+    this.time.delayedCall(chapter.durationMs, () => this.finish(false));
 
     this.input.keyboard?.once('keydown', () => startBackgroundMusic(this));
-    this.input.keyboard?.on('keydown-SPACE', () => this.finish());
-    this.input.keyboard?.on('keydown-ENTER', () => this.finish());
-    this.input.keyboard?.on('keydown-ESC', () => this.finish());
+    this.input.keyboard?.on('keydown-SPACE', () => this.finish(false));
+    this.input.keyboard?.on('keydown-ENTER', () => this.finish(false));
+    this.input.keyboard?.on('keydown-ESC', () => this.finish(true));
     this.input.keyboard?.on('keydown-M', () => toggleMute(this));
   }
 
@@ -319,12 +339,22 @@ export class StoryScene extends Phaser.Scene {
     }
   }
 
-  private finish(): void {
+  private finish(exitAll = false): void {
     if (this.done) return;
     this.done = true;
 
     this.cameras.main.fadeOut(280, 0, 0, 0);
     this.time.delayedCall(300, () => {
+      if (!exitAll && this.playlist.length > 0) {
+        const [nextId, ...rest] = this.playlist;
+        this.scene.restart({
+          storyId: nextId,
+          playlist: rest,
+          nextScene: this.nextScene,
+          nextLevelId: this.nextLevelId,
+        });
+        return;
+      }
       if (this.nextLevelId) {
         this.scene.start(this.nextScene, { levelId: this.nextLevelId });
       } else {
