@@ -1,5 +1,3 @@
-import { TUNING } from '@/config/physics';
-
 /**
  * One global input abstraction: keyboard today, touch (and whatever you add)
  * behind the same intents.
@@ -33,9 +31,7 @@ class InputManager {
   private muteQueued = false;
   private touch = { left: false, right: false, jump: false, down: false };
 
-  // Double-tap Auto Sprint state (Right Arrow / D)
-  private lastRightTapAt = 0;
-  private rightReleasedSinceTap = true;
+  // Auto Sprint state (toggled exclusively with Z)
   private autoSprinting = false;
 
   constructor() {
@@ -68,17 +64,10 @@ class InputManager {
     if (LEFT_KEYS.includes(event.code)) {
       // Pressing opposite direction cancels Auto Sprint.
       this.autoSprinting = false;
-      this.lastRightTapAt = 0;
     }
 
     if (RIGHT_KEYS.includes(event.code)) {
-      const now = performance.now();
-      const elapsed = now - this.lastRightTapAt;
-      if (this.rightReleasedSinceTap && elapsed >= 40 && elapsed <= TUNING.doubleTapMs) {
-        this.autoSprinting = true;
-      }
-      this.lastRightTapAt = now;
-      this.rightReleasedSinceTap = false;
+      // Manual movement only; sprint is toggled exclusively with Z.
     }
   };
 
@@ -86,10 +75,6 @@ class InputManager {
     if (!CAPTURED.has(event.code)) return;
     event.preventDefault();
     this.held.delete(event.code);
-
-    if (RIGHT_KEYS.includes(event.code) && !RIGHT_KEYS.some((k) => this.held.has(k))) {
-      this.rightReleasedSinceTap = true;
-    }
   };
 
   private onBlur = (): void => {
@@ -158,7 +143,6 @@ class InputManager {
     this.boosterQueued = false;
     this.muteQueued = false;
     this.autoSprinting = false;
-    this.lastRightTapAt = 0;
   }
 
   destroy(): void {

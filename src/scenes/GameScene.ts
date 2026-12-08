@@ -635,6 +635,7 @@ export class GameScene extends Phaser.Scene {
    * Silently keeps authored fallback lines whenever AI gateway is offline.
    */
   private enhanceFirstNpcWithAi(): void {
+    if (!import.meta.env?.VITE_AI_API_KEY && !import.meta.env?.VITE_AI_BASE_URL) return;
     const npc = this.groups.npcs.getChildren()[0] as Npc | undefined;
     if (!npc) return;
 

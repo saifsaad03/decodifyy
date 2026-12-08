@@ -126,7 +126,7 @@ export class SettingsScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay + 2);
 
     const controls = [
-      'A / D or ← / → : Move       Z or 2× → : Auto Sprint',
+      'A / D or ← / → : Move       Z         : Auto Sprint (On/Off)',
       'SPACE / W / ↑  : Jump       2× SPACE  : Double Jump',
       'DOWN / S       : Cyber Slide / Duck',
       'E : Energy Rush (5s)    M : Mute    ESC / P : Pause',

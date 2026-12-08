@@ -24,7 +24,7 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Action | Keys |
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
-| Auto Sprint | `Z` or double-tap `Right` / `D` (opposite direction cancels) |
+| Auto Sprint | `Z` (toggles on/off; `Left` / `A` cancels) |
 | Cyber Slide / Crouch | Hold `Down` or `S` |
 | Jump / Double Jump | `Space`, `W`, or Up (press twice in air for Double Jump) |
 | Energy Booster (5s Rush) | `E` |
