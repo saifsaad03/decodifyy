@@ -70,6 +70,7 @@ export interface GameEvents {
   'sprint:changed': { active: boolean };
   'checkpoint:activated': { x: number; y: number };
   'mute:changed': { muted: boolean };
+  'env:changed': { state: 'day' | 'night' | 'summer' | 'winter' };
   'level:started': {
     levelId: string;
     name: string;

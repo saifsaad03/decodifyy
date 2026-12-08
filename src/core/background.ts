@@ -9,16 +9,6 @@ import type { Theme } from '@/types';
 export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
   scene.cameras.main.setBackgroundColor(theme.sky);
 
-  // Neon sun / moon, pinned to the camera.
-  const sun = scene.add
-    .graphics()
-    .setScrollFactor(0)
-    .setDepth(DEPTH.hills - 1);
-  sun.fillStyle(theme.accent, 0.14);
-  sun.fillCircle(GAME.WIDTH - 150, 110, 88);
-  sun.fillStyle(theme.accent, 0.28);
-  sun.fillCircle(GAME.WIDTH - 150, 110, 56);
-
   // Far cyber-city skyline
   const farWidth = widthPx * 0.25 + GAME.WIDTH;
   const far = scene.add.graphics().setScrollFactor(0.25).setDepth(DEPTH.hills);

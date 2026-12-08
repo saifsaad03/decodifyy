@@ -4,6 +4,7 @@ import { bus } from '@/core/EventBus';
 import { isMuted, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
+import { currentSeasonState, type SeasonState } from '@/systems/EnvironmentSystem';
 import { gameState } from '@/systems/GameState';
 import { TouchControls } from '@/ui/TouchControls';
 
@@ -21,6 +22,7 @@ export class HudScene extends Phaser.Scene {
   private rushBarFill!: Phaser.GameObjects.Rectangle;
   private sprintText!: Phaser.GameObjects.Text;
   private checkpointText!: Phaser.GameObjects.Text;
+  private envText!: Phaser.GameObjects.Text;
   private muteText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
@@ -127,6 +129,15 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
+    this.envText = this.add
+      .text(GAME.WIDTH - 246, 29, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '11px',
+        color: '#dbe7ff',
+      })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+
     this.livesText = this.add
       .text(GAME.WIDTH - 122, 29, '', {
         fontFamily: GAME.FONT,
@@ -148,6 +159,7 @@ export class HudScene extends Phaser.Scene {
       .on('pointerdown', () => {
         toggleMute(this);
         this.refreshStats();
+    this.setEnvLabel(currentSeasonState());
       });
 
     this.add
@@ -177,6 +189,7 @@ export class HudScene extends Phaser.Scene {
       .setAlpha(0);
 
     this.refreshStats();
+    this.setEnvLabel(currentSeasonState());
 
     this.unsubscribers.push(
       bus.on('coins:changed', () => this.refreshStats()),
@@ -185,6 +198,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('boosters:changed', () => this.refreshStats()),
       bus.on('checkpoint:activated', () => this.refreshStats()),
       bus.on('mute:changed', () => this.refreshStats()),
+      bus.on('env:changed', ({ state }) => this.setEnvLabel(state)),
       bus.on('sprint:changed', ({ active }) => {
         this.sprintText.setText(active ? '⚡ AUTO SPRINT' : '');
       }),
@@ -226,6 +240,18 @@ export class HudScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(DEPTH.hud - 1);
     rect.setStrokeStyle(1.5, border, 0.55);
+  }
+
+  private setEnvLabel(state: SeasonState): void {
+    const tag =
+      state === 'day'
+        ? '☀ DAY'
+        : state === 'night'
+          ? '☾ NIGHT'
+          : state === 'summer'
+            ? '✦ SUMMER'
+            : '❄ WINTER';
+    this.envText.setText(tag);
   }
 
   private refreshStats(): void {
