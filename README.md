@@ -58,12 +58,12 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 
 ## What is in the box
 
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+- **9 Cyberpunk Levels (`1-1` to `1-9`):** Progressive campaign from *Digital Awakening* to *The Final Glitch* boss encounter, with a 9-node **Cyber World Map** (`U` or click `[U] UNLOCK ALL` to unlock all levels).
+- **Advanced Movement:** Manual movement (`A`/`D` or `←`/`→`), **Auto Sprint** (`Z` or double-tap `→`/`D`), **Double Jump**, and **Cyber Slide** (`↓`/`S` with dynamic headroom-safe hitbox).
+- **Cyberpunk Enemies & Hazards:** **Burrow Snakes** vs. harmless **Empty Holes**, **Neon Laser Gates**, **Rotating Barriers**, **Broken Digital Tunnels**, and the **Glitch Boss**.
+- **Power-ups, Checkpoints & Weather:** **Energy Boosters** (`E` for 5s invincible Energy Rush, max 2 per level, carries across levels), **Bird Companion Sky Bonus**, mid-level **Checkpoints** (preserving the strict 3-life system), and **15s Day/Night/Summer/Winter** cycles.
+- **Procedural cyberpunk art & Web Audio synth** in `src/core/textures.ts` and `src/core/sfx.ts` (degrades safely if audio is unavailable; `M` mutes persistently).
+- **Live tuning panel** (`~`), **Level validator** (`npm run validate`), and **Unit/E2E tests** (`tests/`).
 
 ## Project map
 
