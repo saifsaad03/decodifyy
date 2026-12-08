@@ -17,6 +17,7 @@ class GameState {
   score = 0;
   /** Coins collected in the current level (saved as the level best). */
   levelCoins = 0;
+  levelDeaths = 0;
   currentLevelId = '';
 
   /** Unused Energy Boosters carried across levels. */
@@ -39,6 +40,7 @@ class GameState {
     if (this.currentLevelId !== levelId) {
       this.checkpoint = null;
       this.collectedBoosterKeys.clear();
+      this.levelDeaths = 0;
     }
     this.currentLevelId = levelId;
     this.levelCoins = 0;
@@ -81,6 +83,7 @@ class GameState {
   /** Returns true when the player still has lives left. */
   loseLife(): boolean {
     this.lives = Math.max(0, this.lives - 1);
+    this.levelDeaths += 1;
     bus.emit('lives:changed', { lives: this.lives });
     if (this.lives <= 0) {
       this.checkpoint = null;

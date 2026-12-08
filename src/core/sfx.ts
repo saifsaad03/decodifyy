@@ -197,6 +197,16 @@ export function playSfx(scene: Phaser.Scene, key: SfxKey): void {
   SYNTH_RECIPES[key]?.();
 }
 
+export function playCoinCombo(scene: Phaser.Scene, combo: number): void {
+  if (muted) return;
+  if (scene.sound.get('coin')) {
+    scene.sound.play('coin', { volume: 0.55 * sfxVol, rate: 1 + Math.min(combo, 6) * 0.06 });
+    return;
+  }
+  const base = 700 + Math.min(combo, 6) * 65;
+  tone(base, base * 1.32, 0.09, 'sine', 0.09);
+}
+
 const BASS_NOTES = [110, 110, 130.8, 146.8, 110, 110, 164.8, 146.8];
 
 /** Start subtle cyberpunk chiptune bassline after first user gesture. */

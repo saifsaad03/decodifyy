@@ -41,6 +41,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   private airJumps = 1;
   private doubleJumpedThisAir = false;
+  private wasOnGround = true;
+  private prevVelY = 0;
   private sliding = false;
   private lastSlideDustAt = 0;
   private lastSprintState = false;
@@ -163,9 +165,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Reset air jump ONLY on actual ground contact (never via slide)
     if (onGround) {
+      if (!this.wasOnGround && this.prevVelY > 620) {
+        this.scene.cameras.main.shake(45, 0.0022);
+        this.emitParticleTrail(0x94a3b8, 4);
+      }
       this.airJumps = 1;
       this.doubleJumpedThisAir = false;
     }
+    this.wasOnGround = onGround;
+    this.prevVelY = this.body.velocity.y;
 
     // Cancel Auto Sprint if hitting a wall on the right
     if (input.autoSprint && this.body.blocked.right) {

@@ -4,7 +4,7 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
-import { playSfx, startBackgroundMusic, syncMuteState, toggleMute } from '@/core/sfx';
+import { playCoinCombo, playSfx, startBackgroundMusic, syncMuteState, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { BirdToken } from '@/entities/BirdToken';
@@ -58,6 +58,9 @@ export class GameScene extends Phaser.Scene {
   private dying = false;
   private inSkyBonus = false;
   private lookAheadX = 48;
+  private levelStartAt = 0;
+  private coinCombo = 0;
+  private lastCoinAt = 0;
   private tuning?: TuningPanel;
   private env?: EnvironmentSystem;
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -78,6 +81,9 @@ export class GameScene extends Phaser.Scene {
     this.finished = false;
     this.dying = false;
     this.inSkyBonus = false;
+    this.levelStartAt = this.time.now;
+    this.coinCombo = 0;
+    this.lastCoinAt = 0;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -275,15 +281,20 @@ export class GameScene extends Phaser.Scene {
 
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
+    const now = this.time.now;
+    this.coinCombo = now - this.lastCoinAt < 1400 ? this.coinCombo + 1 : 0;
+    this.lastCoinAt = now;
     gameState.addCoin();
-    playSfx(this, 'coin');
+    playCoinCombo(this, this.coinCombo);
     this.burst(coin.x, coin.y, 0xffd166, 6);
+    this.floatText(coin.x, coin.y - 10, '+10', '#ffe96b');
   }
 
   private handleBooster(booster: EnergyBooster): void {
     if (!booster.collect()) return;
     playSfx(this, 'booster');
     this.burst(booster.x, booster.y, 0x3be8ff, 10);
+    this.floatText(booster.x, booster.y - 12, '+BOOSTER', '#3be8ff');
     bus.emit('toast', { text: 'ENERGY BOOSTER COLLECTED! PRESS E TO RUSH!' });
   }
 
@@ -307,11 +318,14 @@ export class GameScene extends Phaser.Scene {
       gameState.addScore(enemy.points);
       playSfx(this, 'stomp');
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
+      this.floatText(enemy.x, enemy.y - 14, `+${enemy.points}`, '#ff3df0');
       this.cameras.main.shake(70, 0.0035);
       return;
     }
 
     if (!player.hurt(enemy.x, this.time.now)) return;
+    this.hitstop(60);
+    this.cameras.main.shake(100, 0.0055);
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (!gameState.loseLife()) this.gameOver();
   }
@@ -486,6 +500,8 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
+      timeSec: Math.max(1, Math.round((this.time.now - this.levelStartAt) / 1000)),
+      deaths: gameState.levelDeaths,
     };
 
     this.scene.stop(SCENES.HUD);
@@ -530,6 +546,34 @@ export class GameScene extends Phaser.Scene {
   }
 
   /* ------------------------------------------------------------ effects */
+
+  private hitstop(ms: number): void {
+    this.physics.world.pause();
+    this.time.delayedCall(ms, () => {
+      if (this.scene.isActive()) this.physics.world.resume();
+    });
+  }
+
+  private floatText(x: number, y: number, label: string, color: string): void {
+    const t = this.add
+      .text(x, y, label, {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#090e1f',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.effects + 1);
+    this.tweens.add({
+      targets: t,
+      y: y - 24,
+      alpha: 0,
+      duration: 380,
+      onComplete: () => t.destroy(),
+    });
+  }
 
   private burst(x: number, y: number, tint: number, quantity: number): void {
     const emitter = this.add.particles(x, y, TEX.particle, {

@@ -92,4 +92,6 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  timeSec?: number;
+  deaths?: number;
 }

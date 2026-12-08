@@ -48,11 +48,15 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
+    const timeLine = data.timeSec !== undefined ? `Time              ${data.timeSec}s` : '';
+    const deathLine = data.deaths !== undefined ? `Deaths            ${data.deaths}` : '';
     const lines = complete
       ? [
           `Coins collected   ${data.coins}`,
           `Score             ${data.score}`,
           `Lives remaining   ${data.lives}`,
+          ...(timeLine ? [timeLine] : []),
+          ...(deathLine ? [deathLine] : []),
         ]
       : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
 

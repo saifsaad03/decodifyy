@@ -20,6 +20,7 @@ export class HudScene extends Phaser.Scene {
   private rushText!: Phaser.GameObjects.Text;
   private rushBarBg!: Phaser.GameObjects.Rectangle;
   private rushBarFill!: Phaser.GameObjects.Rectangle;
+  private rushEdgeGlow!: Phaser.GameObjects.Rectangle;
   private sprintText!: Phaser.GameObjects.Text;
   private checkpointText!: Phaser.GameObjects.Text;
   private envText!: Phaser.GameObjects.Text;
@@ -173,6 +174,37 @@ export class HudScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.pauseGame());
 
+    // Energy Rush screen-edge glow
+    this.rushEdgeGlow = this.add
+      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, GAME.WIDTH - 6, GAME.HEIGHT - 6, 0x000000, 0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.hud - 2)
+      .setStrokeStyle(5, 0xffe96b, 0.75)
+      .setVisible(false);
+
+    // Short Level Intro Title Card
+    const intro = this.add
+      .text(GAME.WIDTH / 2, 130, `LEVEL ${level?.id ?? ''} · ${(level?.name ?? '').toUpperCase()}`, {
+        fontFamily: GAME.FONT,
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: '#3be8ff',
+        stroke: '#090e1f',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.hud)
+      .setAlpha(0);
+    this.tweens.add({
+      targets: intro,
+      alpha: 1,
+      y: 118,
+      duration: 240,
+      hold: 1100,
+      yoyo: true,
+      onComplete: () => intro.destroy(),
+    });
+
     // --- Top 50%-Transparent Toast Banner --------------------------------
     this.toast = this.add
       .text(GAME.WIDTH / 2, 82, '', {
@@ -205,6 +237,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('rush:changed', ({ active, remainingMs, totalMs }) => {
         this.rushBarBg.setVisible(active);
         this.rushBarFill.setVisible(active);
+        this.rushEdgeGlow.setVisible(active);
         if (active) {
           const pct = Math.max(0, Math.min(1, remainingMs / Math.max(1, totalMs)));
           this.rushBarFill.setSize(120 * pct, 6);
